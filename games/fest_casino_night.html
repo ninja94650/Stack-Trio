@@ -1,0 +1,3774 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Fest Casino Night — Play complimentary Fest Chips across Blackjack 21, 7 Up / 7 Down Dice, Fest Roulette, Card Hi-Lo Streak, and Hire or Fire Mascot Showdown." />
+  <meta name="theme-color" content="#090d16" />
+  <title>Fest Casino Night • Play Chips Only</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Space Grotesk & Orbitron (2077 Era) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            casino: {
+              bg: '#090d16',
+              card: '#111827',
+              border: '#1f2937',
+              felt: '#0d4a2e',
+              feltDark: '#072b1a',
+              gold: '#f59e0b',
+              goldLight: '#fbbf24',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==================== DESIGN SYSTEM TOKENS (60-30-10 & SPACING RHYTHM) ==================== */
+    :root {
+      --color-bg: #090d16;         /* 60% neutral canvas */
+      --color-surface: #111827;    /* 30% elevated cards & panels */
+      --color-accent: #f59e0b;     /* 10% primary CTA & focus accent */
+      --space-sm: 16px;
+      --space-md: 24px;
+      --space-lg: 48px;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Accessible Focus States & Mobile Tap Targets */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #fbbf24;
+      outline-offset: 2px;
+    }
+    .nav-tab {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Subtle, Performance-Safe Micro-Interactions */
+    .surface-card {
+      transition: transform 180ms var(--ease-smooth), border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .surface-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+    }
+    .btn-primary {
+      min-height: 44px;
+      transition: transform 160ms var(--ease-smooth), filter 160ms ease, box-shadow 160ms ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+    .btn-secondary {
+      min-height: 44px;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-smooth);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-fade-in {
+      animation: tabFadeIn 220ms var(--ease-smooth) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Rich Emerald Felt Texture */
+    .felt-surface {
+      background: radial-gradient(circle at 50% 35%, #12613d 0%, #0b3f27 55%, #062416 100%);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65), 0 12px 32px rgba(0, 0, 0, 0.45);
+      border: 3px solid #78350f;
+      outline: 2px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Gold Shimmer Text */
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Playing Card Styling */
+    .playing-card {
+      width: 72px;
+      height: 102px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      user-select: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      animation: cardDeal 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @media (min-width: 640px) {
+      .playing-card {
+        width: 84px;
+        height: 118px;
+        padding: 8px 10px;
+      }
+    }
+    .playing-card.card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #1e3a8a,
+        #1e3a8a 8px,
+        #1d4ed8 8px,
+        #1d4ed8 16px
+      );
+      border: 3px solid #e5e7eb;
+    }
+    @keyframes cardDeal {
+      from {
+        opacity: 0;
+        transform: translateY(-18px) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Dice Styling */
+    .dice-box {
+      width: 76px;
+      height: 76px;
+      background: linear-gradient(145deg, #ffffff, #e5e7eb);
+      border-radius: 16px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.45), inset 0 -3px 6px rgba(0,0,0,0.15);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 10px;
+      gap: 4px;
+      transition: transform 0.2s ease;
+    }
+    .dice-pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #111827;
+      margin: auto;
+    }
+    .dice-pip.red {
+      background: #dc2626;
+    }
+    @keyframes diceShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-14deg) scale(1.08); }
+      50% { transform: rotate(14deg) scale(0.96); }
+      75% { transform: rotate(-10deg) scale(1.05); }
+    }
+    .dice-rolling {
+      animation: diceShake 0.22s infinite;
+    }
+
+    /* Floating Chip Delta Animation */
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.1); }
+    }
+    .chip-delta {
+      animation: floatUpFade 1.2s ease-out forwards;
+    }
+
+    /* Roulette Wheel Smooth Spin */
+    #roulette-wheel-group {
+      transform-origin: 150px 150px;
+      transition: transform 3.4s cubic-bezier(0.15, 0.85, 0.18, 1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4b5563;
+    }
+
+    /* ==================== MASCOT & 3D MOOD SWINGS ==================== */
+    #mascot-widget {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      pointer-events: none;
+      will-change: transform;
+    }
+    #mascot-widget > * {
+      pointer-events: auto;
+    }
+
+    /* Speech Bubble */
+    #mascot-bubble {
+      position: absolute;
+      bottom: 18px;
+      right: calc(100% + 12px);
+      width: max-content;
+      max-width: 230px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 16px 16px 4px 16px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 14px rgba(245, 158, 11, 0.15);
+      opacity: 0;
+      transform: translateY(8px) scale(0.94);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    #mascot-widget.bubble-right #mascot-bubble {
+      right: auto;
+      left: calc(100% + 12px);
+      border-radius: 16px 16px 16px 4px;
+    }
+    #mascot-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 3D Mascot Stage */
+    #mascot-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mascot-3d-scene {
+      width: 78px;
+      height: 78px;
+      perspective: 600px;
+    }
+    .mascot-3d-head {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 65%, #0f172a 100%);
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 2px 8px rgba(255, 255, 255, 0.15);
+    }
+    /* Owl Ear Tufts */
+    .mascot-ear {
+      position: absolute;
+      top: -6px;
+      width: 18px;
+      height: 18px;
+      background: #334155;
+      border: 2px solid #f59e0b;
+      transform: translateZ(-4px) rotate(45deg);
+      border-radius: 4px 0 0 0;
+    }
+    .mascot-ear.left { left: 6px; }
+    .mascot-ear.right { right: 6px; transform: translateZ(-4px) rotate(45deg) scaleX(-1); }
+
+    /* 3D Eyes */
+    .mascot-eyes {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      transform: translateZ(14px);
+    }
+    .mascot-eye {
+      width: 20px;
+      height: 20px;
+      background: #fef3c7;
+      border-radius: 50%;
+      border: 2px solid #0f172a;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .mascot-pupil {
+      width: 9px;
+      height: 9px;
+      background: #090d16;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s ease;
+    }
+    .mascot-pupil::after {
+      content: '';
+      width: 3px;
+      height: 3px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 1px;
+      left: 2px;
+    }
+    /* 3D Beak */
+    .mascot-beak {
+      position: absolute;
+      top: 43px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(20px);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 11px solid #f59e0b;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+    }
+    /* 3D Bowtie */
+    .mascot-bowtie {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(16px);
+      font-size: 16px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    }
+
+    /* Mood-Specific 3D Looks */
+    .mascot-3d-head[data-mood="HAPPY"] {
+      transform: rotateY(-8deg) rotateX(6deg);
+      animation: mascotFloat 3s ease-in-out infinite;
+    }
+    .mascot-3d-head[data-mood="BORED"] {
+      transform: rotateY(22deg) rotateX(-16deg) rotateZ(-6deg);
+      filter: saturate(0.7);
+    }
+    .mascot-3d-head[data-mood="BORED"] .mascot-eye {
+      height: 8px;
+      margin-top: 6px;
+      border-radius: 4px;
+    }
+    .mascot-3d-head[data-mood="MISSED YOU"] {
+      transform: rotateY(0deg) rotateX(10deg) scale(1.08);
+      border-color: #ec4899;
+      box-shadow: 0 10px 26px rgba(236, 72, 153, 0.45);
+    }
+    .mascot-3d-head[data-mood="MISSED YOU"] .mascot-pupil {
+      width: 12px;
+      height: 12px;
+    }
+    .mascot-3d-head[data-mood="ANNOYED"] {
+      transform: rotateY(-20deg) rotateX(-8deg);
+      border-color: #ef4444;
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.45);
+    }
+    .mascot-3d-head[data-mood="ANNOYED"] .mascot-eye {
+      border-radius: 50% 50% 35% 35%;
+      background: #fee2e2;
+    }
+
+    /* Mood Change Transition Animation */
+    @keyframes moodSpinBounce {
+      0% { transform: scale(0.85) rotateY(0deg); }
+      45% { transform: scale(1.15) rotateY(190deg) translateY(-8px); }
+      100% { transform: scale(1) rotateY(360deg); }
+    }
+    .mascot-mood-anim {
+      animation: moodSpinBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+    @keyframes mascotFloat {
+      0%, 100% { transform: rotateY(-8deg) rotateX(6deg) translateY(0); }
+      50% { transform: rotateY(8deg) rotateX(2deg) translateY(-4px); }
+    }
+
+    /* Name & Mood Pill */
+    #mascot-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    #mascot-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fbbf24;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 1px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    #mascot-mood-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background: #065f46;
+      color: #a7f3d0;
+      transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Runaway Button Transition */
+    #runaway-claim-btn {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      position: relative;
+      z-index: 20;
+    }
+
+    /* ==================== DROP 3: INTERVIEW SHOWDOWN & CEO REWARD ==================== */
+    .mascot-3d-head[data-mood="NERVOUS"] {
+      transform: rotateY(14deg) rotateX(-6deg) translateY(2px);
+      border-color: #eab308;
+      box-shadow: 0 10px 24px rgba(234, 179, 8, 0.35);
+    }
+    .mascot-3d-head[data-mood="NERVOUS"] .mascot-pupil {
+      width: 6px;
+      height: 6px;
+    }
+    .mascot-3d-head[data-mood="PANICKING"] {
+      border-color: #f43f5e;
+      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.55);
+      animation: mascotPanicShake 0.28s linear infinite;
+    }
+    .mascot-3d-head[data-mood="PANICKING"] .mascot-eye {
+      transform: scale(1.15);
+      background: #fff1f2;
+    }
+    .mascot-3d-head[data-mood="PANICKING"] .mascot-pupil {
+      width: 5px;
+      height: 5px;
+    }
+    @keyframes mascotPanicShake {
+      0%, 100% { transform: rotateY(-12deg) translateX(0); }
+      25% { transform: rotateY(12deg) translateX(-3px) rotateZ(-3deg); }
+      75% { transform: rotateY(-12deg) translateX(3px) rotateZ(3deg); }
+    }
+
+    /* CEO Reward Outfit for Mascot */
+    .mascot-ceo-crown {
+      display: none;
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(22px);
+      font-size: 22px;
+      filter: drop-shadow(0 2px 6px rgba(251, 191, 36, 0.85));
+    }
+    .mascot-3d-head.ceo-unlocked {
+      border-color: #fde047;
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.55), inset 0 2px 10px rgba(255, 255, 255, 0.25);
+    }
+    .mascot-3d-head.ceo-unlocked .mascot-ceo-crown {
+      display: block;
+    }
+    .mascot-3d-head.ceo-unlocked .mascot-bowtie::after {
+      content: ' 💼';
+      font-size: 12px;
+    }
+
+    /* Rival Platform: Neon Mirage Casino */
+    .rival-arena-card {
+      background: linear-gradient(145deg, #170826 0%, #091526 55%, #0b0f1c 100%);
+      border: 1.5px solid rgba(217, 70, 239, 0.45);
+      box-shadow: 0 18px 45px rgba(192, 38, 211, 0.16), 0 0 30px rgba(6, 182, 212, 0.12);
+    }
+    @keyframes meterShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .meter-hit-shake {
+      animation: meterShake 0.42s ease;
+    }
+    @keyframes meterFlash {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.85); }
+    }
+    .meter-hit-flash {
+      animation: meterFlash 0.42s ease;
+    }
+
+    /* ==================== TIME-MACHINE ERA SYSTEM (1999 / 2010 / 2077 / NOW) ==================== */
+    /* Era-specific chrome hidden by default in "Now" */
+    #era-1999-banner { display: none; }
+    .era-2010-badge { display: none; }
+
+    /* ----- ERA: 1999 (GeoCities Retro, Comic Sans / Times, Tiled BG, Blinking Banner, Pixel Mascot) ----- */
+    body.era-1999 {
+      font-family: 'Comic Sans MS', 'Times New Roman', serif !important;
+      background-color: #000033 !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23000033'/%3E%3Ccircle cx='12' cy='14' r='1.5' fill='%23ffff00'/%3E%3Ccircle cx='46' cy='28' r='1.5' fill='%2300ffff'/%3E%3Ccircle cx='28' cy='52' r='1' fill='%23ffffff'/%3E%3Cpath d='M52 10 L54 14 L58 14 L55 17 L56 21 L52 18 L48 21 L49 17 L46 14 L50 14 Z' fill='%23ff00ff' opacity='0.55'/%3E%3C/svg%3E") !important;
+      background-repeat: repeat !important;
+      color: #ffff99 !important;
+    }
+    body.era-1999 * {
+      font-family: 'Comic Sans MS', 'Times New Roman', serif !important;
+      border-radius: 0px !important;
+    }
+    body.era-1999 #era-1999-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #000080;
+      border-top: 3px ridge #c0c0c0;
+      border-bottom: 3px ridge #c0c0c0;
+      color: #00ff00;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    @keyframes blink1999 {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+    @keyframes marquee1999 {
+      0% { transform: translateX(30%); }
+      100% { transform: translateX(-30%); }
+    }
+    body.era-1999 .era-1999-blink {
+      animation: blink1999 0.9s steps(2, start) infinite;
+      color: #ffff00;
+    }
+    body.era-1999 .era-1999-scroll {
+      display: inline-block;
+      animation: marquee1999 8s linear infinite alternate;
+    }
+    body.era-1999 header,
+    body.era-1999 footer {
+      background: #000055 !important;
+      border-color: #c0c0c0 !important;
+      border-width: 3px !important;
+    }
+    body.era-1999 .surface-card,
+    body.era-1999 section > div {
+      background: #001144 !important;
+      border: 3px outset #c0c0c0 !important;
+      box-shadow: 4px 4px 0px #000000 !important;
+    }
+    body.era-1999 button {
+      border: 3px outset #ffffff !important;
+      background: #c0c0c0 !important;
+      color: #000000 !important;
+      box-shadow: 2px 2px 0px #000000 !important;
+    }
+    body.era-1999 button:active,
+    body.era-1999 button[aria-pressed="true"] {
+      border-style: inset !important;
+      background: #ffff00 !important;
+      color: #000000 !important;
+    }
+    /* Pixelated Mascot in 1999 */
+    body.era-1999 .mascot-3d-head {
+      image-rendering: pixelated;
+      background: #334155 !important;
+      border: 4px solid #ffff00 !important;
+      box-shadow: 4px 4px 0 #000000, -2px -2px 0 #00ffff !important;
+    }
+    body.era-1999 #mascot-bubble {
+      background: #ffffcc !important;
+      color: #000000 !important;
+      border: 3px solid #000000 !important;
+      box-shadow: 4px 4px 0 #000080 !important;
+    }
+    /* Bonus: Drop 3 Pixel Office in 1999 */
+    body.era-1999 #tab-interview .rival-arena-card {
+      background: #003333 !important;
+      border: 4px ridge #c0c0c0 !important;
+      box-shadow: 6px 6px 0 #000000 !important;
+    }
+    body.era-1999 #tab-interview #iw-confidence-bar,
+    body.era-1999 #tab-interview #iw-patience-bar {
+      background: repeating-linear-gradient(90deg, #00ff00 0 10px, #008800 10px 12px) !important;
+    }
+
+    /* ----- ERA: 2010 (Web 2.0 Glossy Gradients, Drop Shadows, Shiny Mascot) ----- */
+    body.era-2010 {
+      background: radial-gradient(circle at 50% 0%, #1e3a5f 0%, #0f172a 60%, #09101d 100%) !important;
+    }
+    body.era-2010 .era-2010-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 50%, #1d4ed8 100%);
+      border: 1px solid #93c5fd;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(37,99,235,0.5);
+    }
+    body.era-2010 button {
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.12) 48%, rgba(0,0,0,0.18) 52%, rgba(0,0,0,0.04) 100%) !important;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.6), 0 5px 14px rgba(0,0,0,0.45) !important;
+      text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
+    }
+    body.era-2010 .surface-card {
+      border-radius: 22px !important;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22) !important;
+    }
+    /* Shiny Mascot in 2010 */
+    body.era-2010 .mascot-3d-head {
+      background: radial-gradient(circle at 30% 25%, #93c5fd 0%, #2563eb 50%, #1e3a8a 100%) !important;
+      border: 3px solid #e0f2fe !important;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.55), inset 0 4px 10px rgba(255, 255, 255, 0.85) !important;
+      overflow: hidden;
+    }
+    body.era-2010 .mascot-3d-head::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      right: 10px;
+      height: 36%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.05) 100%);
+      pointer-events: none;
+    }
+    /* Bonus: Drop 3 Glossy Boardroom in 2010 */
+    body.era-2010 #tab-interview .rival-arena-card {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+      border: 2px solid #60a5fa !important;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.25) !important;
+    }
+
+    /* ----- ERA: 2077 (Dark Neon, Glowing Borders, Orbitron Font, Hologram Mascot) ----- */
+    body.era-2077 {
+      font-family: 'Orbitron', 'Space Grotesk', sans-serif !important;
+      background-color: #03000a !important;
+      background-image:
+        linear-gradient(rgba(0, 245, 212, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 127, 0.06) 1px, transparent 1px) !important;
+      background-size: 36px 36px !important;
+      color: #e0fbfc !important;
+    }
+    body.era-2077 h1, body.era-2077 h2, body.era-2077 h3, body.era-2077 .font-display {
+      font-family: 'Orbitron', sans-serif !important;
+      text-shadow: 0 0 10px rgba(0, 245, 212, 0.55);
+    }
+    body.era-2077 header,
+    body.era-2077 footer {
+      background: rgba(5, 0, 18, 0.92) !important;
+      border-color: #00f5d4 !important;
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.25) !important;
+    }
+    body.era-2077 .surface-card {
+      background: rgba(8, 3, 24, 0.9) !important;
+      border: 1.5px solid #00f5d4 !important;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.2), inset 0 0 12px rgba(255, 0, 127, 0.12) !important;
+    }
+    body.era-2077 button:not(.nav-tab) {
+      border: 1px solid #ff007f !important;
+      box-shadow: 0 0 12px rgba(255, 0, 127, 0.35) !important;
+    }
+    /* Hologram / Cyborg Mascot in 2077 */
+    body.era-2077 .mascot-3d-head {
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(0, 245, 212, 0.38) 0px,
+        rgba(0, 245, 212, 0.38) 2px,
+        rgba(12, 6, 32, 0.78) 2px,
+        rgba(12, 6, 32, 0.78) 5px
+      ) !important;
+      border: 2px solid #00f5d4 !important;
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.75), inset 0 0 16px rgba(255, 0, 127, 0.45) !important;
+      opacity: 0.92;
+    }
+    body.era-2077 .mascot-eye {
+      background: #050014 !important;
+      border-color: #ff007f !important;
+      box-shadow: 0 0 8px #ff007f !important;
+    }
+    body.era-2077 .mascot-pupil {
+      background: #00f5d4 !important;
+      box-shadow: 0 0 6px #00f5d4 !important;
+    }
+    body.era-2077 #mascot-bubble {
+      background: rgba(5, 0, 20, 0.94) !important;
+      color: #00f5d4 !important;
+      border: 1.5px solid #ff007f !important;
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.45) !important;
+    }
+    /* Bonus: Drop 3 Cyber Neon Office in 2077 */
+    body.era-2077 #tab-interview .rival-arena-card {
+      background: linear-gradient(135deg, rgba(6, 0, 20, 0.96), rgba(0, 28, 36, 0.92)) !important;
+      border: 2px solid #00f5d4 !important;
+      box-shadow: 0 0 32px rgba(0, 245, 212, 0.3), inset 0 0 24px rgba(255, 0, 127, 0.2) !important;
+    }
+    body.era-2077 #tab-interview #iw-confidence-bar,
+    body.era-2077 #tab-interview #iw-patience-bar {
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.7) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-[#0b101d]/95 backdrop-blur-md border-b border-gray-800/80 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Play-Chips-Only Pill -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-700 flex items-center justify-center shadow-lg shadow-amber-500/20 text-xl font-bold text-gray-950">
+          ♠️
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">
+              Fest <span class="gold-gradient">Casino Night</span>
+            </span>
+            <span class="era-2010-badge">Web 2.0</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              PLAY CHIPS ONLY • NO REAL MONEY
+            </span>
+          </div>
+          <p class="text-[11px] text-gray-400 hidden sm:block">Annual College Fest Lounge • Live Floor &amp; Leaderboard</p>
+        </div>
+      </div>
+
+      <!-- Time-Machine Era Switcher -->
+      <div id="era-switcher" role="group" aria-label="Time Machine Era Switcher" class="flex items-center gap-1 bg-gray-900/90 border border-gray-700/80 rounded-xl p-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-1.5 hidden sm:inline">🕰️ Era</span>
+        <button type="button" data-era="1999" class="era-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-300 hover:text-white transition" aria-pressed="false">1999</button>
+        <button type="button" data-era="2010" class="era-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-300 hover:text-white transition" aria-pressed="false">2010</button>
+        <button type="button" data-era="2077" class="era-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-300 hover:text-white transition" aria-pressed="false">2077</button>
+        <button type="button" data-era="now" class="era-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-gray-950 transition" aria-pressed="true">Now</button>
+      </div>
+
+      <!-- Player Status & Chip Balance -->
+      <div id="header-player-bar" class="hidden flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Seated Table Indicator -->
+        <button id="header-seated-pill" onclick="switchTab('table')" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-900/80 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="header-seated-name">Table 1</span>
+        </button>
+
+        <!-- Bust Relief Button (Only shown at 0 chips & unused) -->
+        <button id="bust-relief-btn" onclick="claimBustRelief()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-bold shadow-lg shadow-rose-500/25 hover:brightness-110 transition animate-pulse">
+          🆘 Bust Relief (+250)
+        </button>
+
+        <!-- Chip Balance Pill -->
+        <div class="relative flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gray-900 border border-amber-500/40 shadow-inner">
+          <span class="text-amber-400 text-base">🪙</span>
+          <div class="flex flex-col leading-none">
+            <span class="text-[9px] uppercase tracking-wider text-amber-300/70 font-semibold">Fest Chips</span>
+            <span id="header-chip-balance" class="font-display font-bold text-base sm:text-lg text-amber-300">1,000</span>
+          </div>
+          <div id="chip-delta-container" class="absolute -top-2 right-2 pointer-events-none"></div>
+        </div>
+
+        <!-- Player Profile Pill -->
+        <button onclick="openRegistrationModal(true)" title="Switch Player" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-gray-800/80 hover:bg-gray-800 border border-gray-700 transition">
+          <span id="header-avatar" class="text-lg">🦊</span>
+          <div class="text-left leading-tight hidden md:block">
+            <div id="header-name" class="text-xs font-bold text-white max-w-[100px] truncate">Player</div>
+            <div id="header-dept" class="text-[10px] text-amber-400/90 font-semibold">CSE</div>
+          </div>
+          <span class="text-gray-400 text-xs">⇄</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav id="main-nav" aria-label="Primary sections" class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto border-t border-gray-800/60">
+      <button data-tab="lobby" onclick="switchTab('lobby')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-amber-400 whitespace-nowrap transition">
+        🏛️ Lobby &amp; Live Tables
+      </button>
+      <button data-tab="table" onclick="switchTab('table')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
+        🎰 Play Table
+      </button>
+      <button data-tab="leaderboard" onclick="switchTab('leaderboard')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
+        🏆 Leaderboard
+      </button>
+      <button data-tab="rules" onclick="switchTab('rules')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
+        📜 Rules Guide
+      </button>
+      <button data-tab="interview" onclick="switchTab('interview')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-fuchsia-300 hover:text-fuchsia-200 whitespace-nowrap transition">
+        💼 Hire or Fire
+      </button>
+    </nav>
+    <!-- 1999 Retro Banner & Visitor Counter (CSS-controlled, zero markup swap) -->
+    <div id="era-1999-banner">
+      <div class="overflow-hidden flex-1">
+        <span class="era-1999-scroll">
+          <span class="era-1999-blink">★ WELCOME TO FEST CASINO NIGHT 1999 ★</span> BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 AT 800x600!
+        </span>
+      </div>
+      <span class="shrink-0 bg-black text-lime-400 px-2 py-0.5 border border-gray-400">You are visitor #000042</span>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+
+    <!-- ==================== TAB 1: LOBBY & LIVE TABLES ==================== -->
+    <section id="tab-lobby" class="space-y-6">
+      <!-- Conversion-Focused Hero Banner (Narrow Measure & Clear Visual Hierarchy) -->
+      <div class="surface-card bg-gradient-to-br from-gray-900 via-[#0d1726] to-[#0a2319] border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="max-w-2xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold uppercase tracking-wider">
+            ✨ Annual Fest Lounge • Zero Real Money
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+            Claim 1,000 Free Chips &amp; Rule the <span class="gold-gradient">Live Campus Tables</span>
+          </h1>
+          <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+            Pick a seat at Blackjack 21, 7 Up / 7 Down Dice, Fest Roulette, or Hi-Lo Streak—or challenge rival Neon Mirage in Hire or Fire.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" data-cta="hero-tables" onclick="document.getElementById('tables-grid').scrollIntoView({ behavior: 'smooth', block: 'start' })" class="btn-primary px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-400 text-gray-950 font-display font-bold text-sm shadow-lg shadow-amber-500/20">
+              Browse Open Tables →
+            </button>
+            <button type="button" data-cta="hero-interview" onclick="switchTab('interview')" class="btn-secondary px-5 py-3 rounded-xl bg-gray-900/90 hover:bg-gray-800 border border-fuchsia-500/40 text-fuchsia-300 font-display font-semibold text-sm">
+              💼 Play Hire or Fire
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Floor Activity Ticker -->
+      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-3 flex items-center gap-3 overflow-hidden shadow-md">
+        <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          Live Floor
+        </span>
+        <div id="activity-ticker" class="flex items-center gap-4 overflow-x-auto whitespace-nowrap text-xs sm:text-sm text-gray-300 pb-0.5">
+          <span class="text-gray-400">Connecting to live fest floor...</span>
+        </div>
+      </div>
+
+      <!-- Floor Header Stats -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Live Casino Floor</h2>
+          <p class="text-sm text-gray-400 mt-1">Pick an open table to claim a seat. All wagers use complimentary Fest Chips.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <div class="px-3 py-1.5 rounded-xl bg-gray-900 border border-gray-800 text-gray-300">
+            Active Players: <span id="lobby-active-count" class="font-bold text-emerald-400">0</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-gray-900 border border-gray-800 text-gray-300">
+            Open Tables: <span id="lobby-open-tables" class="font-bold text-amber-400">5/5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Casino Tables Grid -->
+      <div id="tables-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PLAY TABLE ==================== -->
+    <section id="tab-table" class="hidden space-y-5">
+      <!-- No Table Selected State -->
+      <div id="no-table-view" class="bg-gray-900/80 border border-gray-800 rounded-3xl p-10 text-center max-w-xl mx-auto my-8">
+        <div class="text-5xl mb-4">🪑</div>
+        <h3 class="font-display text-2xl font-bold text-white">You aren't seated at a table yet</h3>
+        <p class="text-gray-400 text-sm mt-2 mb-6">Head to the Live Lobby to pick Blackjack 21, 7 Up / 7 Down Dice, Fest Roulette, or Card Hi-Lo Streak.</p>
+        <button onclick="switchTab('lobby')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-950 font-bold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition">
+          Browse Live Tables →
+        </button>
+      </div>
+
+      <!-- Active Table Workspace -->
+      <div id="active-table-view" class="hidden space-y-5">
+        <!-- Table Top Bar -->
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="table-view-icon" class="w-11 h-11 rounded-xl bg-emerald-900/60 border border-emerald-500/40 flex items-center justify-center text-2xl">🃏</div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="table-view-title" class="font-display text-lg sm:text-xl font-bold text-white">Blackjack 21</h2>
+                <span id="table-view-limits" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Min 25 • Max 250</span>
+              </div>
+              <div id="table-view-seated-list" class="text-xs text-gray-400 mt-0.5">Seated: You</div>
+            </div>
+          </div>
+          <button onclick="leaveCurrentTable()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-rose-950/80 hover:text-rose-300 hover:border-rose-500/40 border border-gray-700 text-xs sm:text-sm font-semibold text-gray-300 transition">
+            ← Leave Table
+          </button>
+        </div>
+
+        <!-- Main Felt + Side Rules Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Interactive Felt Game Board (8 cols) -->
+          <div class="lg:col-span-8 felt-surface rounded-3xl p-4 sm:p-6 min-h-[480px] flex flex-col justify-between relative overflow-hidden">
+            <!-- Game-specific content injected here -->
+            <div id="game-board-container" class="flex-1 flex flex-col justify-between gap-5"></div>
+          </div>
+
+          <!-- Side Panel: Simple Rules & Payouts (4 cols) -->
+          <aside class="lg:col-span-4 space-y-4">
+            <div class="bg-gray-900/95 border border-gray-800 rounded-2xl p-5 shadow-lg">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-amber-400 text-lg">📘</span>
+                <h3 class="font-display font-bold text-base text-white">Simple Rules &amp; Payouts</h3>
+              </div>
+              <ul id="table-rules-list" class="space-y-2.5 text-xs sm:text-sm text-gray-300 leading-relaxed">
+                <!-- Populated dynamically per game -->
+              </ul>
+            </div>
+
+            <!-- Table Quick Stats -->
+            <div class="bg-gray-900/95 border border-gray-800 rounded-2xl p-5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Your Session Stats</h4>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-gray-950/70 rounded-xl p-3 border border-gray-800">
+                  <div class="text-[11px] text-gray-400">Biggest Win</div>
+                  <div id="side-biggest-win" class="font-display font-bold text-lg text-amber-400">0</div>
+                </div>
+                <div class="bg-gray-950/70 rounded-xl p-3 border border-gray-800">
+                  <div class="text-[11px] text-gray-400">Rounds Played</div>
+                  <div id="side-rounds-played" class="font-display font-bold text-lg text-emerald-400">0</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LEADERBOARD ==================== -->
+    <section id="tab-leaderboard" class="hidden space-y-6 pb-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Top Chip Holders</h2>
+          <p class="text-sm text-gray-400 mt-1">Real-time college fest standings. Every round updates your rank instantly.</p>
+        </div>
+        <!-- Search Box -->
+        <div class="relative w-full sm:w-64">
+          <input id="lb-search" type="text" oninput="renderLeaderboard()" placeholder="Search player name..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 transition" />
+          <span class="absolute left-3 top-2.5 text-gray-500 text-sm">🔍</span>
+        </div>
+      </div>
+
+      <!-- Top 3 Podium -->
+      <div id="lb-podium" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Department Filter Chips -->
+      <div id="lb-dept-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Full Ranked Table -->
+      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-gray-950/80 border-b border-gray-800 text-[11px] uppercase tracking-wider text-gray-400">
+                <th class="py-3.5 px-4">Rank</th>
+                <th class="py-3.5 px-4">Player</th>
+                <th class="py-3.5 px-4">Dept / Squad</th>
+                <th class="py-3.5 px-4">Live Status</th>
+                <th class="py-3.5 px-4 text-right">Biggest Win</th>
+                <th class="py-3.5 px-4 text-right">Total Chips</th>
+              </tr>
+            </thead>
+            <tbody id="lb-table-body" class="divide-y divide-gray-800/70 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sticky "Your Position" Highlight Bar -->
+      <div id="lb-sticky-bar" class="fixed bottom-3 left-3 right-3 max-w-4xl mx-auto z-30 hidden">
+        <div class="bg-gradient-to-r from-gray-900 via-[#151e32] to-gray-900 border border-amber-500/50 rounded-2xl px-4 py-3 shadow-2xl shadow-black/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-display font-bold text-sm" id="sticky-rank">#--</span>
+            <span class="text-xl" id="sticky-avatar">🦊</span>
+            <div>
+              <div class="text-sm font-bold text-white">Your Position <span id="sticky-name" class="text-amber-300"></span></div>
+              <div id="sticky-next-hint" class="text-xs text-gray-400">Calculating next rank...</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 font-display font-bold text-lg text-amber-400">
+            <span>🪙</span>
+            <span id="sticky-chips">1,000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RULES & FLOOR INFO ==================== -->
+    <section id="tab-rules" class="hidden space-y-6">
+      <div class="bg-gradient-to-br from-emerald-950/80 via-gray-900 to-gray-900 border border-emerald-500/30 rounded-3xl p-6 sm:p-8">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mb-3">FEST CASINO GUIDELINES</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Play-Money Rules &amp; Payout Guide</h2>
+        <p class="text-gray-300 text-sm sm:text-base mt-2 max-w-2xl">
+          Fest Casino Night is strictly for fun and college fest bragging rights. No real money is accepted, wagered, or paid out. Every registered student receives <strong class="text-amber-300">1,000 Fest Chips</strong> to compete for the top of the leaderboard.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+          <div class="bg-gray-950/70 border border-gray-800 rounded-2xl p-4">
+            <div class="text-2xl mb-2">🎟️</div>
+            <h3 class="font-bold text-white text-sm">1,000 Starting Chips</h3>
+            <p class="text-xs text-gray-400 mt-1">Credited automatically upon Fest Pass sign-up with your department squad.</p>
+          </div>
+          <div class="bg-gray-950/70 border border-gray-800 rounded-2xl p-4">
+            <div class="text-2xl mb-2">🆘</div>
+            <h3 class="font-bold text-white text-sm">One-Time Bust Relief</h3>
+            <p class="text-xs text-gray-400 mt-1">Hit 0 chips? A one-time +250 chip consolation refill button appears in the top bar.</p>
+          </div>
+          <div class="bg-gray-950/70 border border-gray-800 rounded-2xl p-4">
+            <div class="text-2xl mb-2">🏆</div>
+            <h3 class="font-bold text-white text-sm">Live Podium Glory</h3>
+            <p class="text-xs text-gray-400 mt-1">Top 3 chip holders at the end of Fest Night take home official fest trophies.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Games Payout Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-lg text-white">🃏 Blackjack 21</h3>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-gray-800 text-amber-300 font-semibold">Tables 1 &amp; 5</span>
+          </div>
+          <ul class="space-y-2 text-sm text-gray-300">
+            <li>• Beat the dealer's hand without going over 21.</li>
+            <li>• Aces count as 1 or 11; Face cards count as 10.</li>
+            <li>• Dealer hits until 17 or higher. Double Down doubles your bet for 1 final card.</li>
+            <li class="text-amber-300 font-semibold">• Payouts: Blackjack 3:2 • Standard Win 1:1 • Push returns bet.</li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-lg text-white">🎲 7 Up / 7 Down Dice</h3>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-gray-800 text-amber-300 font-semibold">Table 2 (20–200)</span>
+          </div>
+          <ul class="space-y-2 text-sm text-gray-300">
+            <li>• Two 6-sided dice are rolled simultaneously.</li>
+            <li>• Predict if the sum is Under 7 (2–6), Exact 7, or Over 7 (8–12).</li>
+            <li>• Fast-paced rounds with instant chip settlement.</li>
+            <li class="text-amber-300 font-semibold">• Payouts: Under 7 (2x) • Over 7 (2x) • Exact 7 (5x).</li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-lg text-white">🎡 Fest Roulette</h3>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-gray-800 text-amber-300 font-semibold">Table 3 (25–500)</span>
+          </div>
+          <ul class="space-y-2 text-sm text-gray-300">
+            <li>• Place one or more chips on colors, parity, dozens, or exact numbers.</li>
+            <li>• Spin the European single-zero wheel (0–36) to see where the ball lands.</li>
+            <li>• Multiple winning bets on the same spin all pay out together.</li>
+            <li class="text-amber-300 font-semibold">• Payouts: Red/Black/Even/Odd (2x) • Dozens (3x) • Green 0 (18x) • Single Number (36x).</li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-lg text-white">📈 Card Hi-Lo Streak</h3>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-gray-800 text-amber-300 font-semibold">Table 4 (25–300)</span>
+          </div>
+          <ul class="space-y-2 text-sm text-gray-300">
+            <li>• A base card is shown (Ace = 1 lowest, King = 13 highest).</li>
+            <li>• Guess whether the next card is Higher or Lower. Ties push safely!</li>
+            <li>• Each correct call boosts your multiplier. Cash out anytime after 1 win.</li>
+            <li class="text-amber-300 font-semibold">• Multipliers: 1.4x → 2.0x → 2.8x → 4.0x → 5.8x → 8.5x → 12x!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: HIRE OR FIRE — INTERVIEW SHOWDOWN ==================== -->
+    <section id="tab-interview" class="hidden space-y-5">
+      <div class="rival-arena-card rounded-3xl p-5 sm:p-7 space-y-6">
+        <!-- Rival Header & Record -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-fuchsia-500/25 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/40 text-fuchsia-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+              🦈 Rival Platform • Neon Mirage Casino
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 via-pink-300 to-cyan-400">
+              Hire or Fire — Interview Showdown
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-300 mt-1">
+              Chips the Owl is interviewing at rival <span class="text-cyan-300 font-semibold">Neon Mirage Casino</span>. Out-wit <span class="text-fuchsia-300 font-semibold">Rex "The Shark" Ledger</span> before your confidence hits zero!
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="interview-record-pill" class="px-3 py-1.5 rounded-xl bg-black/40 border border-cyan-500/30 text-xs font-semibold text-cyan-200">
+              Record: <span id="iw-wins">0</span>W - <span id="iw-losses">0</span>L
+            </div>
+            <div id="interview-reward-pill" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-300">
+              👑 Employee of the Month
+            </div>
+            <select id="iw-difficulty" class="px-3 py-1.5 rounded-xl bg-gray-900 border border-fuchsia-500/40 text-xs font-semibold text-white focus:outline-none">
+              <option value="easy">Easy (12s)</option>
+              <option value="normal" selected>Normal (10s)</option>
+              <option value="hard">Hard (7s)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dual Health / Resource Meters -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Candidate Confidence -->
+          <div id="iw-confidence-box" class="bg-gray-950/75 border border-amber-500/35 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🦉</span>
+                <span class="font-display font-bold text-sm text-amber-300">Chips Confidence</span>
+                <span id="iw-candidate-mood" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300">CONFIDENT</span>
+              </div>
+              <span id="iw-confidence-val" class="font-display font-bold text-base text-white">100 / 100</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-gray-800 overflow-hidden">
+              <div id="iw-confidence-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Interviewer Patience -->
+          <div id="iw-patience-box" class="bg-gray-950/75 border border-fuchsia-500/35 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🦈</span>
+                <span class="font-display font-bold text-sm text-fuchsia-300">Rex Patience</span>
+                <span id="iw-combo-badge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300">🔥 COMBO x0</span>
+              </div>
+              <span id="iw-patience-val" class="font-display font-bold text-base text-white">100 / 100</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-gray-800 overflow-hidden">
+              <div id="iw-patience-bar" class="h-full bg-gradient-to-r from-fuchsia-500 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="iw-start-screen" class="bg-gray-950/60 border border-fuchsia-500/25 rounded-2xl p-8 text-center space-y-4">
+          <div class="flex items-center justify-center gap-6 text-5xl">
+            <span>🦉</span>
+            <span class="text-xl font-display font-bold text-cyan-400">VS</span>
+            <span>🦈</span>
+          </div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Step Into the Neon Mirage Boardroom</h3>
+          <p class="text-sm text-gray-300 max-w-lg mx-auto">
+            Rex "The Shark" Ledger will grill Chips on Fest Casino Night. Pick <span class="text-cyan-300 font-semibold">Witty (−25 Patience)</span>, <span class="text-emerald-300 font-semibold">Safe (−10 Patience)</span>, or avoid <span class="text-rose-400 font-semibold">Cringe (−20 Confidence)</span> before time runs out! Land 2 witty replies to unlock <span class="text-amber-300 font-semibold">Counter-Question</span> and 3 in a row for <span class="text-fuchsia-300 font-semibold">Double Damage</span>.
+          </p>
+          <button id="iw-start-btn" class="px-8 py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 via-pink-500 to-cyan-500 text-white font-display font-bold text-sm sm:text-base shadow-lg shadow-fuchsia-500/25 hover:brightness-110 transition">
+            🎙️ Start Interview Showdown
+          </button>
+        </div>
+
+        <!-- Active Battle Stage -->
+        <div id="iw-battle-stage" class="hidden space-y-5">
+          <!-- Round & Timer Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-black/40 border border-gray-800 rounded-2xl px-4 py-3">
+            <span id="iw-round-label" class="text-xs font-bold uppercase tracking-wider text-cyan-300">Round 1</span>
+            <div class="flex items-center gap-3 flex-1 max-w-xs">
+              <span class="text-xs text-gray-400 font-semibold">⏱️ Timer:</span>
+              <div class="flex-1 h-2.5 rounded-full bg-gray-800 overflow-hidden">
+                <div id="iw-timer-bar" class="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 transition-all duration-200" style="width: 100%"></div>
+              </div>
+              <span id="iw-timer-text" class="font-display font-bold text-sm text-cyan-300 w-8 text-right">10s</span>
+            </div>
+          </div>
+
+          <!-- Interviewer Question Box (Typewriter) -->
+          <div class="bg-gray-950/80 border border-fuchsia-500/40 rounded-2xl p-5 flex items-start gap-4">
+            <div class="shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600/40 to-cyan-600/30 border border-fuchsia-400/50 flex flex-col items-center justify-center text-2xl">
+              🦈
+              <span class="text-[9px] font-bold text-cyan-300 uppercase">REX</span>
+            </div>
+            <div class="space-y-1.5 flex-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300">Rex "The Shark" Ledger • Neon Mirage Casino</div>
+              <p id="iw-question-text" class="text-base sm:text-lg font-semibold text-white min-h-[3.2rem]"></p>
+            </div>
+          </div>
+
+          <!-- Reaction Banner -->
+          <div id="iw-reaction-box" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border"></div>
+
+          <!-- Reply Choices + Super Move -->
+          <div id="iw-replies-grid" class="grid grid-cols-1 gap-3"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button id="iw-super-btn" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-gray-950 font-display font-bold text-xs sm:text-sm shadow-lg disabled:opacity-35 disabled:cursor-not-allowed hover:brightness-110 transition">
+              ⚡ SUPER: Counter-Question (2 Witty Needed)
+            </button>
+            <button id="iw-next-btn" class="hidden px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-display font-bold text-xs sm:text-sm transition">
+              Next Question →
+            </button>
+          </div>
+        </div>
+
+        <!-- End Screen (Victory or Defeat) -->
+        <div id="iw-end-screen" class="hidden bg-gray-950/80 border border-cyan-500/40 rounded-2xl p-8 text-center space-y-4">
+          <div id="iw-end-emoji" class="text-6xl">🎉</div>
+          <h3 id="iw-end-title" class="font-display text-2xl sm:text-3xl font-bold text-white">YOU'RE HIRED!</h3>
+          <p id="iw-end-desc" class="text-sm text-gray-300 max-w-md mx-auto"></p>
+          <div id="iw-end-reward-note" class="hidden inline-block px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">
+            🎁 Unlocked on Main Site: Chips's CEO Crown &amp; Employee of the Month Badge!
+          </div>
+          <div class="pt-2">
+            <button id="iw-rematch-btn" class="px-8 py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-white font-display font-bold text-sm sm:text-base shadow-lg hover:brightness-110 transition">
+              🔄 Rematch
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SITE FOOTER & UX TELEMETRY PULSE ==================== -->
+  <footer class="border-t border-gray-800/80 bg-[#0b101d]/90 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-400">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-display font-semibold text-gray-200">Fest Casino Night</span>
+        <span>• Play Chips Only</span>
+        <span id="ux-telemetry-pill" class="px-2.5 py-1 rounded-lg bg-gray-900 border border-gray-800 text-gray-300">
+          📊 Views: 0 • CTAs: 0 • Drops Ready: 3+
+        </span>
+      </div>
+      <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="btn-secondary px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-300 font-semibold">
+        Back to Top ↑
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== FEST PASS REGISTRATION MODAL ==================== -->
+  <div id="registration-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-amber-500/40 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl shadow-amber-500/10 relative">
+      <button id="reg-close-btn" onclick="closeRegistrationModal()" class="hidden absolute top-4 right-4 text-gray-400 hover:text-white text-xl leading-none">✕</button>
+
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider mb-3">
+          PLAY CHIPS ONLY • NO REAL MONEY
+        </div>
+        <h2 class="font-display text-2xl font-bold text-white">Fest Pass Registration</h2>
+        <p class="text-xs sm:text-sm text-gray-400 mt-1">Claim your <span class="text-amber-300 font-bold">1,000 Starting Fest Chips</span> and hit the tables.</p>
+      </div>
+
+      <form id="registration-form" onsubmit="handleRegistration(event)" class="space-y-4">
+        <!-- Name -->
+        <div>
+          <label for="reg-name" class="block text-xs font-semibold text-gray-300 mb-1.5">Player Name / Nickname</label>
+          <input id="reg-name" type="text" required maxlength="20" autocomplete="nickname" placeholder="e.g., Aarav, Priya, AceKing" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-amber-400 transition" />
+        </div>
+
+        <!-- Department -->
+        <div>
+          <label for="reg-dept" class="block text-xs font-semibold text-gray-300 mb-1.5">College Department / Squad</label>
+          <select id="reg-dept" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-amber-400 transition">
+            <option value="CSE">CSE (Computer Science)</option>
+            <option value="ECE">ECE (Electronics)</option>
+            <option value="Mech">Mech (Mechanical)</option>
+            <option value="Design">Design Studio</option>
+            <option value="MBA">MBA / Management</option>
+            <option value="Civil">Civil Engineering</option>
+            <option value="BioTech">BioTech</option>
+            <option value="Guest">Fest Guest</option>
+          </select>
+        </div>
+
+        <!-- Avatar Picker -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Pick Your Avatar</label>
+          <div id="avatar-picker" class="grid grid-cols-6 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <button id="runaway-claim-btn" data-cta="claim-chips-submit" type="submit" class="btn-primary w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-400 text-gray-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 mt-2">
+          🎟️ Claim 1,000 Chips &amp; Start Playing
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ==================== MASCOT WIDGET (CHIPS THE PIT BOSS OWL) ==================== -->
+  <div id="mascot-widget" aria-live="polite">
+    <div id="mascot-bubble"></div>
+    <div id="mascot-card" title="Chips the Pit Boss Owl">
+      <div class="mascot-3d-scene">
+        <div id="mascot-head" class="mascot-3d-head" data-mood="HAPPY">
+          <div class="mascot-ceo-crown">👑</div>
+          <div class="mascot-ear left"></div>
+          <div class="mascot-ear right"></div>
+          <div class="mascot-eyes">
+            <div class="mascot-eye"><div class="mascot-pupil"></div></div>
+            <div class="mascot-eye"><div class="mascot-pupil"></div></div>
+          </div>
+          <div class="mascot-beak"></div>
+          <div class="mascot-bowtie">🎀</div>
+        </div>
+      </div>
+      <div id="mascot-meta">
+        <span id="mascot-name">Chips the Owl</span>
+        <span id="mascot-mood-badge">HAPPY</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT (FIREBASE + GAMES) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, addDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CONSTANTS & TABLE DEFINITIONS ====================
+    const AVATARS = ['🦊', '🦁', '🐼', '🐯', '🦄', '🐙', '🦉', '🐺', '🐲', '🤖', '🎩', '⚡'];
+    const DEPARTMENTS = ['All', 'CSE', 'ECE', 'Mech', 'Design', 'MBA', 'Civil', 'BioTech', 'Guest'];
+
+    const TABLES = [
+      {
+        id: 't1',
+        name: 'Blackjack 21 (Classic)',
+        game: 'blackjack',
+        icon: '🃏',
+        minBet: 25,
+        maxBet: 250,
+        maxSeats: 6,
+        summary: 'Beat the dealer to 21. Blackjack pays 3:2, Win pays 1:1.',
+        rules: [
+          '<strong>Goal:</strong> Get closer to 21 than the dealer without going over (Bust).',
+          '<strong>Card Values:</strong> Number cards = face value, J/Q/K = 10, Ace = 1 or 11 automatically.',
+          '<strong>Controls:</strong> <em>Hit</em> for another card, <em>Stand</em> to hold, or <em>Double Down</em> to double your bet for 1 final card.',
+          '<strong>Payouts:</strong> Natural Blackjack pays <strong>3:2</strong>, Win pays <strong>1:1</strong>, Tie (Push) returns your bet.'
+        ]
+      },
+      {
+        id: 't2',
+        name: '7 Up / 7 Down Dice',
+        game: 'dice',
+        icon: '🎲',
+        minBet: 20,
+        maxBet: 200,
+        maxSeats: 8,
+        summary: 'Two dice roll: Under 7 (2x), Over 7 (2x), or Exact 7 (5x).',
+        rules: [
+          '<strong>Goal:</strong> Predict whether the sum of two 6-sided dice will be Under 7, Exact 7, or Over 7.',
+          '<strong>Under 7 (2–6):</strong> Pays <strong>2x</strong> your wager.',
+          '<strong>Over 7 (8–12):</strong> Pays <strong>2x</strong> your wager.',
+          '<strong>Exact 7:</strong> Pays a huge <strong>5x</strong> your wager!'
+        ]
+      },
+      {
+        id: 't3',
+        name: 'Fest Roulette',
+        game: 'roulette',
+        icon: '🎡',
+        minBet: 25,
+        maxBet: 500,
+        maxSeats: 8,
+        summary: 'Spin the wheel! Bet Red/Black (2x), Dozens (3x), Green 0 (18x) or Numbers (36x).',
+        rules: [
+          '<strong>Multi-Betting:</strong> Select a chip size and click multiple spots on the board before spinning.',
+          '<strong>Outside Bets:</strong> Red, Black, Even, or Odd pay <strong>2x</strong>. Dozens (1–12, 13–24, 25–36) pay <strong>3x</strong>.',
+          '<strong>Lucky Green 0:</strong> Pays <strong>18x</strong> your bet on 0.',
+          '<strong>Single Number (1–36):</strong> Pick a lucky number for a massive <strong>36x</strong> payout!'
+        ]
+      },
+      {
+        id: 't4',
+        name: 'Card Hi-Lo Streak',
+        game: 'hilo',
+        icon: '📈',
+        minBet: 25,
+        maxBet: 300,
+        maxSeats: 6,
+        summary: 'Guess Higher or Lower to build multipliers up to 12x. Cash out anytime!',
+        rules: [
+          '<strong>Goal:</strong> Predict if the next card is Higher or Lower than the current card.',
+          '<strong>Card Order:</strong> Ace (1) is lowest, King (13) is highest. Exact ties push safely without breaking your streak!',
+          '<strong>Multipliers:</strong> 1st win <strong>1.4x</strong> → <strong>2.0x</strong> → <strong>2.8x</strong> → <strong>4.0x</strong> → <strong>5.8x</strong> → <strong>8.5x</strong> → <strong>12.0x</strong>.',
+          '<strong>Cash Out:</strong> Lock in your winnings after any correct guess, or risk it for the next tier.'
+        ]
+      },
+      {
+        id: 't5',
+        name: 'High-Roller Blackjack',
+        game: 'blackjack',
+        icon: '👑',
+        minBet: 100,
+        maxBet: 1000,
+        maxSeats: 5,
+        summary: 'VIP high-stakes 21 table. Min 100 / Max 1,000 chips. Limited 5 seats!',
+        rules: [
+          '<strong>VIP Limits:</strong> Minimum 100 chips, Maximum 1,000 chips per hand.',
+          '<strong>Goal:</strong> Beat the dealer to 21 without busting. Dealer stands on 17+.',
+          '<strong>Double Down:</strong> Double your high-stakes wager on your opening two cards.',
+          '<strong>Payouts:</strong> Natural Blackjack pays <strong>3:2</strong>, Win pays <strong>1:1</strong>, Push returns bet.'
+        ]
+      }
+    ];
+
+    const SEED_PLAYERS = [
+      { id: 'seed_1', name: 'Rohan_Ace', dept: 'CSE', avatar: '🦊', chips: 2850, biggestWin: 900, roundsPlayed: 14, currentTableId: 't5', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_2', name: 'Ananya_V', dept: 'Design', avatar: '🦄', chips: 2420, biggestWin: 750, roundsPlayed: 11, currentTableId: 't5', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_3', name: 'Kabir_M', dept: 'ECE', avatar: '🦁', chips: 1980, biggestWin: 600, roundsPlayed: 9, currentTableId: 't5', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_4', name: 'Diya_S', dept: 'MBA', avatar: '🦉', chips: 1750, biggestWin: 500, roundsPlayed: 8, currentTableId: 't5', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_5', name: 'Vikram_99', dept: 'Mech', avatar: '🐯', chips: 1620, biggestWin: 450, roundsPlayed: 10, currentTableId: 't1', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_6', name: 'Meera_K', dept: 'CSE', avatar: '🐼', chips: 1490, biggestWin: 400, roundsPlayed: 7, currentTableId: 't1', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_7', name: 'Siddharth', dept: 'Civil', avatar: '🐺', chips: 1340, biggestWin: 320, roundsPlayed: 6, currentTableId: 't2', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_8', name: 'Neha_R', dept: 'BioTech', avatar: '🐙', chips: 1180, biggestWin: 250, roundsPlayed: 5, currentTableId: 't3', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_9', name: 'Arjun_D', dept: 'ECE', avatar: '🐲', chips: 920, biggestWin: 200, roundsPlayed: 6, currentTableId: 't4', bustReliefUsed: false, isSeed: true },
+      { id: 'seed_10', name: 'Tanvi_P', dept: 'Design', avatar: '🎩', chips: 780, biggestWin: 150, roundsPlayed: 4, currentTableId: 't3', bustReliefUsed: false, isSeed: true }
+    ];
+
+    const SEED_ACTIVITIES = [
+      { id: 'act_1', text: '🦊 Rohan_Ace hit Blackjack at High-Roller table (+450 chips)!', ts: Date.now() - 180000 },
+      { id: 'act_2', text: '🦄 Ananya_V won 5x on Exact 7 at 7 Up / 7 Down (+500 chips)!', ts: Date.now() - 120000 },
+      { id: 'act_3', text: '🦁 Kabir_M joined High-Roller Blackjack (4/5 seats filled)', ts: Date.now() - 60000 }
+    ];
+
+    // ==================== GLOBAL APP STATE ====================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'fest-casino-night';
+
+    let playersMap = new Map(); // id -> player object
+    let activities = [...SEED_ACTIVITIES];
+    let currentPlayerId = null;
+    let selectedAvatar = AVATARS[0];
+    let activeTab = 'lobby';
+    let lbSelectedDept = 'All';
+
+    // Game-specific runtime states
+    let bjState = { phase: 'betting', bet: 50, deck: [], playerHand: [], dealerHand: [], message: 'Place your wager and click Deal.' };
+    let diceState = { rolling: false, bet: 50, choice: 'under', d1: 3, d2: 4, message: 'Pick Under 7, Exact 7, or Over 7 and roll!' };
+    let rouletteState = { spinning: false, chipSize: 25, bets: {}, lastBets: {}, wheelAngle: 0, lastResult: null, message: 'Select a chip size and place bets on the board.' };
+    let hiloState = { phase: 'betting', bet: 50, deck: [], currentCard: null, streak: 0, multipliers: [1, 1.4, 2.0, 2.8, 4.0, 5.8, 8.5, 12.0], message: 'Place your bet to draw the starting card.' };
+
+    // ==================== FIREBASE INITIALIZATION ====================
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('No Firebase config provided; using local mode.');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('Auth failed');
+
+        isFirebaseReady = true;
+        setupRealtimeListeners();
+      } catch (err) {
+        console.warn('Running in local in-memory mode:', err.message);
+        isFirebaseReady = false;
+        SEED_PLAYERS.forEach(p => playersMap.set(p.id, { ...p }));
+        renderAllViews();
+      }
+    }
+
+    function setupRealtimeListeners() {
+      if (!isFirebaseReady || !currentUser) return;
+
+      // RULE 1 & 2: Simple collection query on strict public path
+      const playersRef = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+      onSnapshot(playersRef, (snapshot) => {
+        if (snapshot.empty) {
+          // Seed initial fest players once
+          SEED_PLAYERS.forEach(async (sp) => {
+            try {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', sp.id), sp);
+            } catch (e) { console.error('Seed error:', e); }
+          });
+          SEED_PLAYERS.forEach(p => playersMap.set(p.id, { ...p }));
+        } else {
+          const nextMap = new Map();
+          snapshot.forEach(docSnap => {
+            nextMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+          });
+          playersMap = nextMap;
+        }
+        renderAllViews();
+      }, (error) => {
+        console.error('Players listener error:', error);
+      });
+
+      const actRef = collection(db, 'artifacts', appId, 'public', 'data', 'activity');
+      onSnapshot(actRef, (snapshot) => {
+        if (!snapshot.empty) {
+          const list = [];
+          snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          activities = list.slice(0, 12);
+          renderActivityTicker();
+        }
+      }, (error) => {
+        console.error('Activity listener error:', error);
+      });
+    }
+
+    async function savePlayerToStore(playerObj) {
+      playersMap.set(playerObj.id, { ...playerObj });
+      renderAllViews();
+      if (isFirebaseReady && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', playerObj.id), playerObj);
+        } catch (e) {
+          console.error('Failed to sync player:', e);
+        }
+      }
+    }
+
+    async function postActivity(text) {
+      const entry = { text, ts: Date.now() };
+      activities.unshift({ id: 'local_' + Date.now(), ...entry });
+      activities = activities.slice(0, 12);
+      renderActivityTicker();
+      if (isFirebaseReady && currentUser) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'activity'), entry);
+        } catch (e) {
+          console.error('Failed to post activity:', e);
+        }
+      }
+    }
+
+    // ==================== PLAYER HELPERS & CHIP MATH ====================
+    function getMe() {
+      return currentPlayerId ? playersMap.get(currentPlayerId) : null;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-gray-900 border-gray-700 text-gray-100',
+        win: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        loss: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+        gold: 'bg-amber-950/95 border-amber-500/60 text-amber-200'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function animateChipDelta(delta) {
+      if (!delta) return;
+      const container = document.getElementById('chip-delta-container');
+      const span = document.createElement('span');
+      span.className = `chip-delta inline-block font-display font-bold text-sm ${delta > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      span.textContent = delta > 0 ? `+${delta.toLocaleString()}` : `${delta.toLocaleString()}`;
+      container.appendChild(span);
+      setTimeout(() => span.remove(), 1200);
+    }
+
+    // Airtight chip adjustment: never allows negative balances
+    function adjustChips(delta, { isRoundEnd = false, netWin = 0 } = {}) {
+      const me = getMe();
+      if (!me) return false;
+      const nextChips = Math.max(0, Math.floor(me.chips + delta));
+      me.chips = nextChips;
+      if (isRoundEnd) {
+        me.roundsPlayed = (me.roundsPlayed || 0) + 1;
+        if (netWin > (me.biggestWin || 0)) {
+          me.biggestWin = netWin;
+        }
+        if (netWin >= 150) {
+          const table = TABLES.find(t => t.id === me.currentTableId);
+          postActivity(`${me.avatar} ${me.name} won +${netWin.toLocaleString()} chips at ${table ? table.name : 'the floor'}!`);
+        }
+      }
+      me.updatedAt = Date.now();
+      animateChipDelta(delta);
+      savePlayerToStore(me);
+      return true;
+    }
+
+    window.claimBustRelief = function() {
+      const me = getMe();
+      if (!me || me.chips > 0 || me.bustReliefUsed) return;
+      me.chips = 250;
+      me.bustReliefUsed = true;
+      me.updatedAt = Date.now();
+      animateChipDelta(250);
+      savePlayerToStore(me);
+      showToast('🆘 Bust Relief claimed! +250 Fest Chips credited.', 'gold');
+      postActivity(`🆘 ${me.avatar} ${me.name} claimed Bust Relief (+250 chips) and is back in action!`);
+    };
+
+    // ==================== REGISTRATION MODAL ====================
+    function renderAvatarPicker() {
+      const el = document.getElementById('avatar-picker');
+      el.innerHTML = AVATARS.map(av => `
+        <button type="button" onclick="selectAvatar('${av}')" class="h-10 rounded-xl text-xl flex items-center justify-center border transition ${selectedAvatar === av ? 'bg-amber-500/25 border-amber-400 scale-105' : 'bg-gray-950 border-gray-800 hover:border-gray-600'}">
+          ${av}
+        </button>
+      `).join('');
+    }
+
+    window.selectAvatar = function(av) {
+      selectedAvatar = av;
+      renderAvatarPicker();
+    };
+
+    window.openRegistrationModal = function(canClose = false) {
+      document.getElementById('registration-modal').classList.remove('hidden');
+      document.getElementById('reg-close-btn').classList.toggle('hidden', !canClose);
+      renderAvatarPicker();
+    };
+
+    window.closeRegistrationModal = function() {
+      document.getElementById('registration-modal').classList.add('hidden');
+    };
+
+    window.handleRegistration = function(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('reg-name').value.trim();
+      const deptInput = document.getElementById('reg-dept').value;
+      if (!nameInput) return;
+
+      // If switching from an existing player, vacate their seat first
+      const prev = getMe();
+      if (prev && prev.currentTableId) {
+        prev.currentTableId = null;
+        savePlayerToStore(prev);
+      }
+
+      const newId = 'player_' + Math.random().toString(36).substring(2, 10);
+      currentPlayerId = newId;
+      const newPlayer = {
+        id: newId,
+        name: nameInput,
+        dept: deptInput,
+        avatar: selectedAvatar,
+        chips: 1000,
+        biggestWin: 0,
+        roundsPlayed: 0,
+        currentTableId: null,
+        bustReliefUsed: false,
+        updatedAt: Date.now()
+      };
+
+      savePlayerToStore(newPlayer);
+      closeRegistrationModal();
+      document.getElementById('header-player-bar').classList.remove('hidden');
+      showToast(`Welcome ${newPlayer.avatar} ${newPlayer.name}! 1,000 Fest Chips credited.`, 'gold');
+      postActivity(`🎟️ ${newPlayer.avatar} ${newPlayer.name} (${newPlayer.dept}) joined Fest Casino Night!`);
+    };
+
+    // ==================== NAVIGATION & VIEW RENDERING ====================
+    window.switchTab = function(tabName) {
+      activeTab = tabName;
+      const registeredTabs = ['lobby', 'table', 'leaderboard', 'rules', 'interview'];
+      if (window.FestPlatform && Array.isArray(window.FestPlatform.extraTabs)) {
+        window.FestPlatform.extraTabs.forEach(t => {
+          if (!registeredTabs.includes(t.id)) registeredTabs.push(t.id);
+        });
+      }
+      registeredTabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (!el) return;
+        const isTarget = t === tabName;
+        el.classList.toggle('hidden', !isTarget);
+        if (isTarget) {
+          el.classList.remove('tab-fade-in');
+          void el.offsetWidth;
+          el.classList.add('tab-fade-in');
+        }
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-amber-400', isActive);
+        btn.classList.toggle('text-amber-400', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-gray-400', !isActive);
+      });
+      if (window.FestPlatform) {
+        window.FestPlatform.trackEvent('tabView', tabName);
+        const matchedDrop = window.FestPlatform.extraTabs.find(t => t.id === tabName);
+        if (matchedDrop && typeof matchedDrop.onActivate === 'function') matchedDrop.onActivate();
+      }
+      renderAllViews();
+    };
+
+    function renderAllViews() {
+      renderHeader();
+      renderActivityTicker();
+      if (activeTab === 'lobby') renderLobby();
+      if (activeTab === 'table') renderTableView();
+      if (activeTab === 'leaderboard') renderLeaderboard();
+      document.getElementById('lb-sticky-bar').classList.toggle('hidden', activeTab !== 'leaderboard' || !getMe());
+    }
+
+    function renderHeader() {
+      const me = getMe();
+      if (!me) return;
+      document.getElementById('header-player-bar').classList.remove('hidden');
+      document.getElementById('header-chip-balance').textContent = me.chips.toLocaleString();
+      document.getElementById('header-avatar').textContent = me.avatar;
+      document.getElementById('header-name').textContent = me.name;
+      document.getElementById('header-dept').textContent = me.dept;
+
+      const seatedPill = document.getElementById('header-seated-pill');
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (table) {
+        seatedPill.classList.remove('hidden');
+        seatedPill.classList.add('inline-flex');
+        document.getElementById('header-seated-name').textContent = table.name;
+      } else {
+        seatedPill.classList.add('hidden');
+        seatedPill.classList.remove('inline-flex');
+      }
+
+      // Bust Relief button visibility: only at 0 chips, unused, and not mid-round
+      const midRound = bjState.phase === 'playing' || diceState.rolling || rouletteState.spinning || hiloState.phase === 'playing';
+      const bustBtn = document.getElementById('bust-relief-btn');
+      if (me.chips === 0 && !me.bustReliefUsed && !midRound) {
+        bustBtn.classList.remove('hidden');
+        bustBtn.classList.add('inline-flex');
+      } else {
+        bustBtn.classList.add('hidden');
+        bustBtn.classList.remove('inline-flex');
+      }
+    }
+
+    function renderActivityTicker() {
+      const el = document.getElementById('activity-ticker');
+      if (!activities.length) return;
+      el.innerHTML = activities.map(a => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-800/80 border border-gray-700/70 text-xs text-gray-200">
+          ${a.text}
+        </span>
+      `).join('');
+    }
+
+    // ==================== LOBBY & LIVE TABLES ====================
+    function getSeatedPlayers(tableId) {
+      return Array.from(playersMap.values()).filter(p => p.currentTableId === tableId);
+    }
+
+    function renderLobby() {
+      const me = getMe();
+      const allPlayers = Array.from(playersMap.values());
+      document.getElementById('lobby-active-count').textContent = allPlayers.length;
+
+      let openCount = 0;
+      const grid = document.getElementById('tables-grid');
+
+      grid.innerHTML = TABLES.map(table => {
+        const seated = getSeatedPlayers(table.id);
+        const count = seated.length;
+        const isFull = count >= table.maxSeats;
+        const isFillingFast = !isFull && count >= Math.ceil(table.maxSeats * 0.65);
+        const amISeatedHere = me && me.currentTableId === table.id;
+        if (!isFull) openCount++;
+
+        let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">OPEN</span>`;
+        if (isFull) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/40">FULL</span>`;
+        } else if (isFillingFast) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">FILLING FAST</span>`;
+        }
+
+        // Visual seat occupancy dots
+        const seatDots = Array.from({ length: table.maxSeats }).map((_, idx) => {
+          const occupied = idx < count;
+          return `<span class="w-2.5 h-2.5 rounded-full ${occupied ? 'bg-amber-400 shadow-sm shadow-amber-400/50' : 'bg-gray-700 border border-gray-600'}"></span>`;
+        }).join('');
+
+        // Seated players avatars
+        const seatedHtml = seated.length
+          ? seated.map(p => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gray-800/90 border border-gray-700 text-[11px] text-gray-200">${p.avatar} ${p.name}</span>`).join('')
+          : `<span class="text-xs text-gray-500 italic">No players seated yet — be the first!</span>`;
+
+        const btnDisabled = isFull && !amISeatedHere;
+        const btnText = amISeatedHere ? 'Resume Table →' : (isFull ? 'Table Full' : 'Join Table');
+
+        return `
+          <div class="surface-card bg-gray-900/95 border ${amISeatedHere ? 'border-amber-400/70 ring-1 ring-amber-400/30' : 'border-gray-800 hover:border-gray-700'} rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-emerald-950/90 border border-emerald-500/30 flex items-center justify-center text-2xl">${table.icon}</div>
+                  <div>
+                    <h3 class="font-display font-bold text-base text-white">${table.name}</h3>
+                    <div class="text-xs text-amber-300/90 font-semibold">Min ${table.minBet} • Max ${table.maxBet} chips</div>
+                  </div>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <p class="text-xs text-gray-400 leading-relaxed mb-4">${table.summary}</p>
+
+              <!-- Occupancy Dots -->
+              <div class="flex items-center justify-between bg-gray-950/70 border border-gray-800/80 rounded-xl px-3 py-2 mb-3">
+                <span class="text-xs text-gray-400 font-medium">Seats (${count}/${table.maxSeats})</span>
+                <div class="flex items-center gap-1.5">${seatDots}</div>
+              </div>
+
+              <!-- Seated Players -->
+              <div class="flex flex-wrap gap-1.5 min-h-[28px]">
+                ${seatedHtml}
+              </div>
+            </div>
+
+            <button onclick="joinTable('${table.id}')" ${btnDisabled ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-display font-bold text-sm transition ${
+              amISeatedHere
+                ? 'bg-emerald-500 hover:bg-emerald-400 text-gray-950'
+                : btnDisabled
+                  ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:brightness-110 text-gray-950 shadow-md shadow-amber-500/15'
+            }">
+              ${btnText}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('lobby-open-tables').textContent = `${openCount}/${TABLES.length}`;
+    }
+
+    window.joinTable = function(tableId) {
+      const me = getMe();
+      if (!me) {
+        openRegistrationModal(false);
+        return;
+      }
+      const table = TABLES.find(t => t.id === tableId);
+      if (!table) return;
+
+      const seated = getSeatedPlayers(tableId);
+      if (me.currentTableId !== tableId && seated.length >= table.maxSeats) {
+        showToast('That table is currently full!', 'loss');
+        return;
+      }
+
+      const changedTable = me.currentTableId !== tableId;
+      me.currentTableId = tableId;
+      me.updatedAt = Date.now();
+      savePlayerToStore(me);
+
+      if (changedTable) {
+        // Reset game states to match table limits
+        bjState = { phase: 'betting', bet: Math.min(Math.max(table.minBet, 50), table.maxBet), deck: [], playerHand: [], dealerHand: [], message: 'Place your wager and click Deal.' };
+        diceState = { rolling: false, bet: Math.min(Math.max(table.minBet, 50), table.maxBet), choice: 'under', d1: 3, d2: 4, message: 'Pick Under 7, Exact 7, or Over 7 and roll!' };
+        rouletteState = { spinning: false, chipSize: 25, bets: {}, lastBets: {}, wheelAngle: 0, lastResult: null, message: 'Select a chip size and place bets on the board.' };
+        hiloState = { phase: 'betting', bet: Math.min(Math.max(table.minBet, 50), table.maxBet), deck: [], currentCard: null, streak: 0, multipliers: [1, 1.4, 2.0, 2.8, 4.0, 5.8, 8.5, 12.0], message: 'Place your bet to draw the starting card.' };
+        postActivity(`🪑 ${me.avatar} ${me.name} took a seat at ${table.name}`);
+      }
+
+      switchTab('table');
+    };
+
+    window.leaveCurrentTable = function() {
+      const me = getMe();
+      if (!me) return;
+      if (bjState.phase === 'playing' || diceState.rolling || rouletteState.spinning || hiloState.phase === 'playing') {
+        showToast('Finish your current round before leaving the table.', 'loss');
+        return;
+      }
+      me.currentTableId = null;
+      me.updatedAt = Date.now();
+      savePlayerToStore(me);
+      switchTab('lobby');
+    };
+
+    // ==================== PLAY TABLE VIEW ROUTER ====================
+    function renderTableView() {
+      const me = getMe();
+      const table = me && me.currentTableId ? TABLES.find(t => t.id === me.currentTableId) : null;
+
+      document.getElementById('no-table-view').classList.toggle('hidden', !!table);
+      document.getElementById('active-table-view').classList.toggle('hidden', !table);
+      if (!table) return;
+
+      document.getElementById('table-view-icon').textContent = table.icon;
+      document.getElementById('table-view-title').textContent = table.name;
+      document.getElementById('table-view-limits').textContent = `Min ${table.minBet} • Max ${table.maxBet} chips`;
+
+      const seated = getSeatedPlayers(table.id);
+      document.getElementById('table-view-seated-list').textContent = `Seated (${seated.length}/${table.maxSeats}): ` + seated.map(p => `${p.avatar} ${p.name}`).join(', ');
+
+      document.getElementById('table-rules-list').innerHTML = table.rules.map(r => `<li class="flex gap-2"><span class="text-amber-400">•</span><span>${r}</span></li>`).join('');
+      document.getElementById('side-biggest-win').textContent = (me.biggestWin || 0).toLocaleString();
+      document.getElementById('side-rounds-played').textContent = (me.roundsPlayed || 0).toLocaleString();
+
+      if (table.game === 'blackjack') renderBlackjack(table);
+      else if (table.game === 'dice') renderDiceGame(table);
+      else if (table.game === 'roulette') renderRouletteGame(table);
+      else if (table.game === 'hilo') renderHiLoGame(table);
+    }
+
+    // Shared Quick Bet Selector Helper
+    function renderQuickBetBar(currentBet, minBet, maxBet, onSetFnName, disabled = false) {
+      const me = getMe();
+      const chips = me ? me.chips : 0;
+      const presets = [25, 50, 100, 250];
+      return `
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          ${presets.map(val => `
+            <button ${disabled ? 'disabled' : ''} onclick="${onSetFnName}(${val})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${currentBet === val ? 'bg-amber-500 text-gray-950 border-amber-300' : 'bg-gray-950/70 text-amber-200 border-amber-500/30 hover:bg-amber-500/20'} ${disabled ? 'opacity-40 cursor-not-allowed' : ''}">
+              ${val}
+            </button>
+          `).join('')}
+          <button ${disabled ? 'disabled' : ''} onclick="${onSetFnName}(${Math.floor(chips / 2)})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-950/70 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 transition ${disabled ? 'opacity-40 cursor-not-allowed' : ''}">
+            Half
+          </button>
+          <button ${disabled ? 'disabled' : ''} onclick="${onSetFnName}(${Math.min(chips, maxBet)})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-950/70 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 transition ${disabled ? 'opacity-40 cursor-not-allowed' : ''}">
+            Max
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== CARD DECK HELPERS ====================
+    function createDeck() {
+      const suits = ['♠', '♥', '♦', '♣'];
+      const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+      const deck = [];
+      for (const s of suits) {
+        for (let i = 0; i < ranks.length; i++) {
+          deck.push({ suit: s, rank: ranks[i], numVal: i + 1, isRed: s === '♥' || s === '♦' });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function renderCardHTML(card, hidden = false) {
+      if (hidden) {
+        return `<div class="playing-card card-back"></div>`;
+      }
+      const color = card.isRed ? 'text-red-600' : 'text-gray-900';
+      return `
+        <div class="playing-card ${color}">
+          <div class="text-sm sm:text-base font-bold leading-none">${card.rank}<div class="text-xs">${card.suit}</div></div>
+          <div class="text-2xl sm:text-3xl self-center leading-none">${card.suit}</div>
+          <div class="text-sm sm:text-base font-bold leading-none self-end rotate-180">${card.rank}</div>
+        </div>
+      `;
+    }
+
+    // ==================== GAME 1: BLACKJACK 21 ====================
+    function calcBJTotal(hand) {
+      let total = 0;
+      let aces = 0;
+      for (const c of hand) {
+        if (c.rank === 'A') { total += 11; aces++; }
+        else if (['J', 'Q', 'K'].includes(c.rank)) total += 10;
+        else total += parseInt(c.rank, 10);
+      }
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
+      }
+      return total;
+    }
+
+    window.setBJBet = function(val) {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table || bjState.phase === 'playing') return;
+      bjState.bet = Math.max(table.minBet, Math.min(val, table.maxBet, Math.max(table.minBet, me.chips)));
+      renderBlackjack(table);
+    };
+
+    window.bjDeal = function() {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table) return;
+      if (me.chips < bjState.bet || bjState.bet < table.minBet || bjState.bet > table.maxBet) {
+        showToast(`Bet must be between ${table.minBet} and ${table.maxBet} chips (and within your balance).`, 'loss');
+        return;
+      }
+
+      adjustChips(-bjState.bet);
+      bjState.deck = createDeck();
+      bjState.playerHand = [bjState.deck.pop(), bjState.deck.pop()];
+      bjState.dealerHand = [bjState.deck.pop(), bjState.deck.pop()];
+      bjState.phase = 'playing';
+      bjState.message = 'Your turn: Hit, Stand, or Double Down.';
+
+      // Check immediate Natural Blackjack
+      if (calcBJTotal(bjState.playerHand) === 21) {
+        bjResolve(true);
+      } else {
+        renderBlackjack(table);
+      }
+    };
+
+    window.bjHit = function() {
+      if (bjState.phase !== 'playing') return;
+      bjState.playerHand.push(bjState.deck.pop());
+      const total = calcBJTotal(bjState.playerHand);
+      if (total > 21) {
+        bjState.phase = 'done';
+        bjState.message = `Bust with ${total}! Dealer wins.`;
+        adjustChips(0, { isRoundEnd: true, netWin: 0 });
+      } else if (total === 21) {
+        bjStand();
+        return;
+      }
+      renderTableView();
+    };
+
+    window.bjDouble = function() {
+      const me = getMe();
+      if (bjState.phase !== 'playing' || bjState.playerHand.length !== 2) return;
+      if (me.chips < bjState.bet) {
+        showToast('Not enough chips to Double Down!', 'loss');
+        return;
+      }
+      adjustChips(-bjState.bet);
+      bjState.bet *= 2;
+      bjState.playerHand.push(bjState.deck.pop());
+      if (calcBJTotal(bjState.playerHand) > 21) {
+        bjState.phase = 'done';
+        bjState.message = `Doubled & Busted with ${calcBJTotal(bjState.playerHand)}!`;
+        adjustChips(0, { isRoundEnd: true, netWin: 0 });
+        renderTableView();
+      } else {
+        bjStand();
+      }
+    };
+
+    window.bjStand = function() {
+      if (bjState.phase !== 'playing') return;
+      while (calcBJTotal(bjState.dealerHand) < 17) {
+        bjState.dealerHand.push(bjState.deck.pop());
+      }
+      bjResolve(false);
+    };
+
+    function bjResolve(isNatural) {
+      bjState.phase = 'done';
+      const pTotal = calcBJTotal(bjState.playerHand);
+      const dTotal = calcBJTotal(bjState.dealerHand);
+
+      if (isNatural && dTotal !== 21) {
+        const payout = Math.floor(bjState.bet * 2.5);
+        const net = payout - bjState.bet;
+        bjState.message = `🔥 BLACKJACK! You win +${net.toLocaleString()} chips (3:2)!`;
+        adjustChips(payout, { isRoundEnd: true, netWin: net });
+      } else if (dTotal > 21 || pTotal > dTotal) {
+        const payout = bjState.bet * 2;
+        bjState.message = `🎉 You win! ${pTotal} beats Dealer's ${dTotal} (+${bjState.bet.toLocaleString()} chips).`;
+        adjustChips(payout, { isRoundEnd: true, netWin: bjState.bet });
+      } else if (pTotal === dTotal) {
+        bjState.message = `🤝 Push (${pTotal} vs ${dTotal}). Bet of ${bjState.bet} returned.`;
+        adjustChips(bjState.bet, { isRoundEnd: true, netWin: 0 });
+      } else {
+        bjState.message = `Dealer wins (${dTotal} vs ${pTotal}). Better luck next hand!`;
+        adjustChips(0, { isRoundEnd: true, netWin: 0 });
+      }
+      renderTableView();
+    }
+
+    function renderBlackjack(table) {
+      const container = document.getElementById('game-board-container');
+      const isPlaying = bjState.phase === 'playing';
+      const pTotal = calcBJTotal(bjState.playerHand);
+      const dTotal = isPlaying && bjState.dealerHand.length
+        ? calcBJTotal([bjState.dealerHand[0]])
+        : calcBJTotal(bjState.dealerHand);
+
+      container.innerHTML = `
+        <!-- Dealer Area -->
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/10 text-xs font-semibold text-gray-200">
+            Dealer Hand <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-bold">${bjState.dealerHand.length ? (isPlaying ? dTotal + ' + ?' : dTotal) : '--'}</span>
+          </div>
+          <div class="flex justify-center gap-2 sm:gap-3 min-h-[118px] items-center flex-wrap">
+            ${bjState.dealerHand.length
+              ? bjState.dealerHand.map((c, i) => renderCardHTML(c, isPlaying && i === 1)).join('')
+              : `<div class="text-emerald-200/40 text-sm font-medium">Dealer ready to deal</div>`}
+          </div>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="bg-black/45 border border-amber-500/30 rounded-2xl px-4 py-2.5 text-center text-sm font-semibold text-amber-200">
+          ${bjState.message}
+        </div>
+
+        <!-- Player Area -->
+        <div class="text-center space-y-2">
+          <div class="flex justify-center gap-2 sm:gap-3 min-h-[118px] items-center flex-wrap">
+            ${bjState.playerHand.length
+              ? bjState.playerHand.map(c => renderCardHTML(c, false)).join('')
+              : `<div class="text-emerald-200/40 text-sm font-medium">Your cards appear here</div>`}
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/10 text-xs font-semibold text-gray-200">
+            Your Hand <span class="px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-300 font-bold">${bjState.playerHand.length ? pTotal : '--'}</span>
+            <span class="text-amber-300 ml-1">• Bet: ${bjState.bet} 🪙</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="space-y-3 pt-2 border-t border-white/10">
+          ${renderQuickBetBar(bjState.bet, table.minBet, table.maxBet, 'setBJBet', isPlaying)}
+          <div class="flex flex-wrap justify-center gap-3">
+            ${!isPlaying ? `
+              <button onclick="bjDeal()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-gray-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 hover:brightness-110 transition">
+                🃏 Deal Hand (${bjState.bet} Chips)
+              </button>
+            ` : `
+              <button onclick="bjHit()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-display font-bold text-sm shadow-lg transition">
+                ➕ Hit
+              </button>
+              <button onclick="bjStand()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-display font-bold text-sm shadow-lg transition">
+                ✋ Stand
+              </button>
+              ${bjState.playerHand.length === 2 ? `
+                <button onclick="bjDouble()" class="px-5 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-display font-bold text-sm shadow-lg transition">
+                  ⚡ Double Down
+                </button>
+              ` : ''}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== GAME 2: 7 UP / 7 DOWN DICE ====================
+    function renderDiceFace(val) {
+      const patterns = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+      const active = patterns[val] || [4];
+      return `
+        <div class="dice-box ${diceState.rolling ? 'dice-rolling' : ''}">
+          ${Array.from({ length: 9 }).map((_, i) => active.includes(i) ? `<div class="dice-pip ${val === 1 || val === 4 ? 'red' : ''}"></div>` : `<div></div>`).join('')}
+        </div>
+      `;
+    }
+
+    window.setDiceBet = function(val) {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table || diceState.rolling) return;
+      diceState.bet = Math.max(table.minBet, Math.min(val, table.maxBet, Math.max(table.minBet, me.chips)));
+      renderDiceGame(table);
+    };
+
+    window.setDiceChoice = function(choice) {
+      if (diceState.rolling) return;
+      diceState.choice = choice;
+      renderTableView();
+    };
+
+    window.rollDice = function() {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table || diceState.rolling) return;
+      if (me.chips < diceState.bet || diceState.bet < table.minBet || diceState.bet > table.maxBet) {
+        showToast(`Bet must be between ${table.minBet} and ${table.maxBet} chips (and within your balance).`, 'loss');
+        return;
+      }
+
+      adjustChips(-diceState.bet);
+      diceState.rolling = true;
+      diceState.message = 'Rolling the dice...';
+      renderDiceGame(table);
+
+      setTimeout(() => {
+        diceState.d1 = Math.floor(Math.random() * 6) + 1;
+        diceState.d2 = Math.floor(Math.random() * 6) + 1;
+        diceState.rolling = false;
+        const sum = diceState.d1 + diceState.d2;
+
+        let mult = 0;
+        if (diceState.choice === 'under' && sum < 7) mult = 2;
+        else if (diceState.choice === 'over' && sum > 7) mult = 2;
+        else if (diceState.choice === 'exact' && sum === 7) mult = 5;
+
+        if (mult > 0) {
+          const payout = diceState.bet * mult;
+          const net = payout - diceState.bet;
+          diceState.message = `🎉 Rolled ${sum} (${diceState.d1} + ${diceState.d2})! You won +${net.toLocaleString()} chips (${mult}x)!`;
+          adjustChips(payout, { isRoundEnd: true, netWin: net });
+        } else {
+          diceState.message = `Rolled ${sum} (${diceState.d1} + ${diceState.d2}). Not your call — roll again!`;
+          adjustChips(0, { isRoundEnd: true, netWin: 0 });
+        }
+        renderTableView();
+      }, 650);
+    };
+
+    function renderDiceGame(table) {
+      const container = document.getElementById('game-board-container');
+      const sum = diceState.d1 + diceState.d2;
+
+      container.innerHTML = `
+        <div class="text-center space-y-5 my-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/10 text-xs font-semibold text-emerald-200">
+            Last Roll Sum: <span class="text-amber-300 font-bold text-sm">${diceState.rolling ? '...' : sum}</span>
+          </div>
+
+          <div class="flex justify-center items-center gap-6 py-4">
+            ${renderDiceFace(diceState.d1)}
+            ${renderDiceFace(diceState.d2)}
+          </div>
+
+          <div class="bg-black/45 border border-amber-500/30 rounded-2xl px-4 py-2.5 text-sm font-semibold text-amber-200">
+            ${diceState.message}
+          </div>
+
+          <!-- 3 Bet Options -->
+          <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+            <button onclick="setDiceChoice('under')" class="p-3.5 rounded-2xl border-2 transition text-center ${diceState.choice === 'under' ? 'bg-amber-500/25 border-amber-400 text-white shadow-lg' : 'bg-black/35 border-white/15 text-gray-300 hover:border-white/35'}">
+              <div class="font-display font-bold text-base">Under 7</div>
+              <div class="text-[11px] text-emerald-300 font-semibold">2–6 • Pays 2x</div>
+            </button>
+            <button onclick="setDiceChoice('exact')" class="p-3.5 rounded-2xl border-2 transition text-center ${diceState.choice === 'exact' ? 'bg-amber-500/25 border-amber-400 text-white shadow-lg' : 'bg-black/35 border-white/15 text-gray-300 hover:border-white/35'}">
+              <div class="font-display font-bold text-base text-amber-300">Exact 7</div>
+              <div class="text-[11px] text-amber-300 font-semibold">Lucky 7 • Pays 5x</div>
+            </button>
+            <button onclick="setDiceChoice('over')" class="p-3.5 rounded-2xl border-2 transition text-center ${diceState.choice === 'over' ? 'bg-amber-500/25 border-amber-400 text-white shadow-lg' : 'bg-black/35 border-white/15 text-gray-300 hover:border-white/35'}">
+              <div class="font-display font-bold text-base">Over 7</div>
+              <div class="text-[11px] text-emerald-300 font-semibold">8–12 • Pays 2x</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-3 border-t border-white/10">
+          ${renderQuickBetBar(diceState.bet, table.minBet, table.maxBet, 'setDiceBet', diceState.rolling)}
+          <div class="flex justify-center">
+            <button onclick="rollDice()" ${diceState.rolling ? 'disabled' : ''} class="px-8 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-gray-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 hover:brightness-110 transition ${diceState.rolling ? 'opacity-50' : ''}">
+              🎲 Roll Dice (${diceState.bet} Chips)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== GAME 3: FEST ROULETTE ====================
+    const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+    const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+
+    function buildRouletteSVG() {
+      const sliceDeg = 360 / WHEEL_ORDER.length;
+      const slices = WHEEL_ORDER.map((num, idx) => {
+        const startA = (idx * sliceDeg - 90) * Math.PI / 180;
+        const endA = ((idx + 1) * sliceDeg - 90) * Math.PI / 180;
+        const r = 135;
+        const x1 = 150 + r * Math.cos(startA);
+        const y1 = 150 + r * Math.sin(startA);
+        const x2 = 150 + r * Math.cos(endA);
+        const y2 = 150 + r * Math.sin(endA);
+        const fill = num === 0 ? '#16a34a' : (RED_NUMS.has(num) ? '#dc2626' : '#111827');
+        const midA = ((idx + 0.5) * sliceDeg - 90) * Math.PI / 180;
+        const tx = 150 + 114 * Math.cos(midA);
+        const ty = 150 + 114 * Math.sin(midA);
+        return `
+          <path d="M150,150 L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${fill}" stroke="#f59e0b" stroke-width="0.6"/>
+          <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle" dominant-baseline="middle">${num}</text>
+        `;
+      }).join('');
+
+      return `
+        <div class="relative w-52 h-52 sm:w-60 sm:h-60 mx-auto">
+          <!-- Top Pointer -->
+          <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-amber-400 text-xl drop-shadow">▼</div>
+          <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-2xl">
+            <circle cx="150" cy="150" r="144" fill="#451a03" stroke="#f59e0b" stroke-width="4"/>
+            <g id="roulette-wheel-group" style="transform: rotate(${rouletteState.wheelAngle}deg)">
+              ${slices}
+              <circle cx="150" cy="150" r="68" fill="#0b3f27" stroke="#f59e0b" stroke-width="3"/>
+              <circle cx="150" cy="150" r="18" fill="#f59e0b"/>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    window.setRouletteChip = function(val) {
+      if (rouletteState.spinning) return;
+      rouletteState.chipSize = val;
+      renderTableView();
+    };
+
+    window.placeRouletteBet = function(spotKey) {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table || rouletteState.spinning) return;
+      const totalCurrent = Object.values(rouletteState.bets).reduce((a, b) => a + b, 0);
+      if (totalCurrent + rouletteState.chipSize > table.maxBet) {
+        showToast(`Table max total bet is ${table.maxBet} chips.`, 'loss');
+        return;
+      }
+      if (me.chips < rouletteState.chipSize) {
+        showToast('Not enough chips for that bet!', 'loss');
+        return;
+      }
+      adjustChips(-rouletteState.chipSize);
+      rouletteState.bets[spotKey] = (rouletteState.bets[spotKey] || 0) + rouletteState.chipSize;
+      renderTableView();
+    };
+
+    window.clearRouletteBets = function() {
+      if (rouletteState.spinning) return;
+      const total = Object.values(rouletteState.bets).reduce((a, b) => a + b, 0);
+      if (total > 0) {
+        adjustChips(total);
+        rouletteState.bets = {};
+        renderTableView();
+      }
+    };
+
+    window.spinRoulette = function() {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table || rouletteState.spinning) return;
+      const totalBet = Object.values(rouletteState.bets).reduce((a, b) => a + b, 0);
+      if (totalBet < table.minBet) {
+        showToast(`Place at least ${table.minBet} chips on the board to spin.`, 'loss');
+        return;
+      }
+
+      rouletteState.spinning = true;
+      rouletteState.message = 'No more bets! Wheel is spinning...';
+      const winIndex = Math.floor(Math.random() * WHEEL_ORDER.length);
+      const winNum = WHEEL_ORDER[winIndex];
+      const sliceDeg = 360 / WHEEL_ORDER.length;
+      const targetMod = 360 - ((winIndex + 0.5) * sliceDeg);
+      const currentMod = ((rouletteState.wheelAngle % 360) + 360) % 360;
+      const extraSpin = 360 * 4 + ((targetMod - currentMod + 360) % 360);
+      rouletteState.wheelAngle += extraSpin;
+
+      renderTableView();
+
+      setTimeout(() => {
+        rouletteState.spinning = false;
+        rouletteState.lastResult = winNum;
+        let totalPayout = 0;
+
+        for (const [spot, amt] of Object.entries(rouletteState.bets)) {
+          if (spot === 'red' && RED_NUMS.has(winNum)) totalPayout += amt * 2;
+          else if (spot === 'black' && winNum !== 0 && !RED_NUMS.has(winNum)) totalPayout += amt * 2;
+          else if (spot === 'even' && winNum !== 0 && winNum % 2 === 0) totalPayout += amt * 2;
+          else if (spot === 'odd' && winNum % 2 === 1) totalPayout += amt * 2;
+          else if (spot === 'd1' && winNum >= 1 && winNum <= 12) totalPayout += amt * 3;
+          else if (spot === 'd2' && winNum >= 13 && winNum <= 24) totalPayout += amt * 3;
+          else if (spot === 'd3' && winNum >= 25 && winNum <= 36) totalPayout += amt * 3;
+          else if (spot === 'n0' && winNum === 0) totalPayout += amt * 18;
+          else if (spot.startsWith('n') && parseInt(spot.slice(1), 10) === winNum && winNum !== 0) totalPayout += amt * 36;
+        }
+
+        const colorName = winNum === 0 ? 'GREEN' : (RED_NUMS.has(winNum) ? 'RED' : 'BLACK');
+        const net = totalPayout - totalBet;
+        if (totalPayout > 0) {
+          rouletteState.message = `🎡 Ball landed on ${winNum} (${colorName})! Payout: ${totalPayout.toLocaleString()} chips!`;
+          adjustChips(totalPayout, { isRoundEnd: true, netWin: Math.max(0, net) });
+        } else {
+          rouletteState.message = `🎡 Ball landed on ${winNum} (${colorName}). Try another spin!`;
+          adjustChips(0, { isRoundEnd: true, netWin: 0 });
+        }
+
+        rouletteState.bets = {};
+        renderTableView();
+      }, 3500);
+    };
+
+    function renderRouletteGame(table) {
+      const container = document.getElementById('game-board-container');
+      const totalBet = Object.values(rouletteState.bets).reduce((a, b) => a + b, 0);
+      const badge = (k) => rouletteState.bets[k] ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-400 text-gray-950 text-[10px] font-bold">${rouletteState.bets[k]}</span>` : '';
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 text-center space-y-2">
+            ${buildRouletteSVG()}
+            ${rouletteState.lastResult !== null ? `
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/50 border border-white/15 text-xs font-bold">
+                Last: <span class="px-2 py-0.5 rounded ${rouletteState.lastResult === 0 ? 'bg-green-600' : (RED_NUMS.has(rouletteState.lastResult) ? 'bg-red-600' : 'bg-gray-900')} text-white">${rouletteState.lastResult}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="md:col-span-7 space-y-2.5">
+            <div class="bg-black/45 border border-amber-500/30 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-semibold text-amber-200">
+              ${rouletteState.message}
+            </div>
+
+            <!-- Outside Bets -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="placeRouletteBet('red')" class="py-2.5 px-2 rounded-xl bg-red-700/90 hover:bg-red-600 border border-red-400/40 text-xs font-bold text-white">Red 2x ${badge('red')}</button>
+              <button onclick="placeRouletteBet('black')" class="py-2.5 px-2 rounded-xl bg-gray-900/95 hover:bg-gray-800 border border-gray-600 text-xs font-bold text-white">Black 2x ${badge('black')}</button>
+              <button onclick="placeRouletteBet('even')" class="py-2.5 px-2 rounded-xl bg-black/45 hover:bg-black/65 border border-white/20 text-xs font-bold text-white">Even 2x ${badge('even')}</button>
+              <button onclick="placeRouletteBet('odd')" class="py-2.5 px-2 rounded-xl bg-black/45 hover:bg-black/65 border border-white/20 text-xs font-bold text-white">Odd 2x ${badge('odd')}</button>
+            </div>
+
+            <!-- Dozens + Green 0 -->
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="placeRouletteBet('n0')" class="py-2 px-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-300/50 text-xs font-bold text-white">0 (18x) ${badge('n0')}</button>
+              <button onclick="placeRouletteBet('d1')" class="py-2 px-1 rounded-xl bg-black/45 hover:bg-black/65 border border-white/20 text-xs font-bold text-white">1–12 (3x) ${badge('d1')}</button>
+              <button onclick="placeRouletteBet('d2')" class="py-2 px-1 rounded-xl bg-black/45 hover:bg-black/65 border border-white/20 text-xs font-bold text-white">13–24 (3x) ${badge('d2')}</button>
+              <button onclick="placeRouletteBet('d3')" class="py-2 px-1 rounded-xl bg-black/45 hover:bg-black/65 border border-white/20 text-xs font-bold text-white">25–36 (3x) ${badge('d3')}</button>
+            </div>
+
+            <!-- Quick Lucky Numbers (36x) -->
+            <div class="bg-black/30 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-200/80 font-bold mb-1.5">Lucky Single Numbers (Pays 36x)</div>
+              <div class="grid grid-cols-6 sm:grid-cols-9 gap-1">
+                ${[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(n => `
+                  <button onclick="placeRouletteBet('n${n}')" class="py-1 rounded-lg text-[11px] font-bold border ${RED_NUMS.has(n) ? 'bg-red-700/80 border-red-400/30' : 'bg-gray-900/90 border-gray-700'} text-white hover:brightness-125 relative">
+                    ${n}${rouletteState.bets['n' + n] ? `<span class="block text-[9px] text-amber-300">${rouletteState.bets['n' + n]}</span>` : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chip Selector & Spin Controls -->
+        <div class="space-y-3 pt-3 border-t border-white/10">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="text-xs text-emerald-200 font-semibold mr-1">Chip Size:</span>
+            ${[25, 50, 100, 250].map(v => `
+              <button onclick="setRouletteChip(${v})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${rouletteState.chipSize === v ? 'bg-amber-500 text-gray-950 border-amber-300' : 'bg-gray-950/70 text-amber-200 border-amber-500/30 hover:bg-amber-500/20'}">${v}</button>
+            `).join('')}
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="clearRouletteBets()" ${rouletteState.spinning || totalBet === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-gray-900/90 border border-gray-700 text-gray-300 text-xs sm:text-sm font-bold hover:text-white transition disabled:opacity-40">
+              Clear Bets
+            </button>
+            <button onclick="spinRoulette()" ${rouletteState.spinning || totalBet < table.minBet ? 'disabled' : ''} class="px-8 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-gray-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 hover:brightness-110 transition disabled:opacity-40">
+              🎡 Spin Wheel (Total: ${totalBet} Chips)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== GAME 4: CARD HI-LO STREAK ====================
+    window.setHiLoBet = function(val) {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table || hiloState.phase === 'playing') return;
+      hiloState.bet = Math.max(table.minBet, Math.min(val, table.maxBet, Math.max(table.minBet, me.chips)));
+      renderHiLoGame(table);
+    };
+
+    window.hiloStart = function() {
+      const me = getMe();
+      const table = TABLES.find(t => t.id === me.currentTableId);
+      if (!table) return;
+      if (me.chips < hiloState.bet || hiloState.bet < table.minBet || hiloState.bet > table.maxBet) {
+        showToast(`Bet must be between ${table.minBet} and ${table.maxBet} chips (and within your balance).`, 'loss');
+        return;
+      }
+      adjustChips(-hiloState.bet);
+      hiloState.deck = createDeck();
+      hiloState.currentCard = hiloState.deck.pop();
+      hiloState.streak = 0;
+      hiloState.phase = 'playing';
+      hiloState.message = 'Will the next card be Higher or Lower?';
+      renderTableView();
+    };
+
+    window.hiloGuess = function(dir) {
+      if (hiloState.phase !== 'playing') return;
+      if (hiloState.deck.length < 2) hiloState.deck = createDeck();
+      const prev = hiloState.currentCard;
+      const next = hiloState.deck.pop();
+      hiloState.currentCard = next;
+
+      if (next.numVal === prev.numVal) {
+        hiloState.message = `🤝 Tie (${next.rank})! Streak stays alive — guess again!`;
+        renderTableView();
+        return;
+      }
+
+      const won = (dir === 'higher' && next.numVal > prev.numVal) || (dir === 'lower' && next.numVal < prev.numVal);
+      if (won) {
+        hiloState.streak = Math.min(hiloState.streak + 1, hiloState.multipliers.length - 1);
+        const mult = hiloState.multipliers[hiloState.streak];
+        const pot = Math.floor(hiloState.bet * mult);
+        if (hiloState.streak === hiloState.multipliers.length - 1) {
+          hiloState.phase = 'betting';
+          hiloState.message = `🔥 MAX STREAK 12x! Auto-cashed out ${pot.toLocaleString()} chips!`;
+          adjustChips(pot, { isRoundEnd: true, netWin: pot - hiloState.bet });
+        } else {
+          hiloState.message = `✅ Correct! Multiplier is now ${mult}x (${pot.toLocaleString()} chips). Cash out or keep going!`;
+        }
+      } else {
+        hiloState.phase = 'betting';
+        hiloState.streak = 0;
+        hiloState.message = `❌ Drew ${next.rank}${next.suit}. Streak lost! Start a new round.`;
+        adjustChips(0, { isRoundEnd: true, netWin: 0 });
+      }
+      renderTableView();
+    };
+
+    window.hiloCashOut = function() {
+      if (hiloState.phase !== 'playing' || hiloState.streak === 0) return;
+      const mult = hiloState.multipliers[hiloState.streak];
+      const pot = Math.floor(hiloState.bet * mult);
+      const net = pot - hiloState.bet;
+      hiloState.phase = 'betting';
+      hiloState.streak = 0;
+      hiloState.message = `💰 Cashed out ${pot.toLocaleString()} chips (+${net.toLocaleString()} profit)!`;
+      adjustChips(pot, { isRoundEnd: true, netWin: net });
+      renderTableView();
+    };
+
+    function renderHiLoGame(table) {
+      const container = document.getElementById('game-board-container');
+      const isPlaying = hiloState.phase === 'playing';
+      const currentMult = hiloState.multipliers[hiloState.streak];
+      const cashoutAmt = Math.floor(hiloState.bet * currentMult);
+
+      container.innerHTML = `
+        <div class="text-center space-y-5 my-auto">
+          <!-- Multiplier Ladder -->
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${hiloState.multipliers.slice(1).map((m, idx) => {
+              const step = idx + 1;
+              const active = isPlaying && hiloState.streak === step;
+              const passed = isPlaying && hiloState.streak > step;
+              return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${active ? 'bg-amber-400 text-gray-950 border-amber-200 scale-105' : passed ? 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50' : 'bg-black/35 text-gray-400 border-white/10'}">${m}x</span>`;
+            }).join('')}
+          </div>
+
+          <!-- Current Card -->
+          <div class="flex justify-center py-2">
+            ${hiloState.currentCard ? renderCardHTML(hiloState.currentCard, false) : renderCardHTML(null, true)}
+          </div>
+
+          <div class="bg-black/45 border border-amber-500/30 rounded-2xl px-4 py-2.5 text-sm font-semibold text-amber-200">
+            ${hiloState.message}
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-3 border-t border-white/10">
+          ${renderQuickBetBar(hiloState.bet, table.minBet, table.maxBet, 'setHiLoBet', isPlaying)}
+          <div class="flex flex-wrap justify-center gap-3">
+            ${!isPlaying ? `
+              <button onclick="hiloStart()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-gray-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 hover:brightness-110 transition">
+                📈 Start Streak (${hiloState.bet} Chips)
+              </button>
+            ` : `
+              <button onclick="hiloGuess('higher')" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-display font-bold text-sm shadow-lg transition">
+                ⬆️ Higher
+              </button>
+              <button onclick="hiloGuess('lower')" class="px-6 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm shadow-lg transition">
+                ⬇️ Lower
+              </button>
+              ${hiloState.streak > 0 ? `
+                <button onclick="hiloCashOut()" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-display font-bold text-sm shadow-lg transition">
+                  💰 Cash Out (${cashoutAmt.toLocaleString()})
+                </button>
+              ` : ''}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== LEADERBOARD ====================
+    window.setLBDept = function(dept) {
+      lbSelectedDept = dept;
+      renderLeaderboard();
+    };
+
+    window.renderLeaderboard = function() {
+      const me = getMe();
+      const searchQ = (document.getElementById('lb-search')?.value || '').trim().toLowerCase();
+
+      // Full sorted list for true rank calculation
+      const allSorted = Array.from(playersMap.values()).sort((a, b) => (b.chips || 0) - (a.chips || 0));
+
+      // Render Department Filter Chips
+      document.getElementById('lb-dept-filters').innerHTML = DEPARTMENTS.map(d => `
+        <button onclick="setLBDept('${d}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${lbSelectedDept === d ? 'bg-amber-500 text-gray-950 border-amber-400' : 'bg-gray-900 text-gray-300 border-gray-800 hover:border-gray-600'}">
+          ${d}
+        </button>
+      `).join('');
+
+      // Top 3 Podium (always from global standings)
+      const top3 = [allSorted[1], allSorted[0], allSorted[2]].filter(Boolean); // Silver, Gold, Bronze visual order
+      const podiumStyles = {
+        0: { label: '1st Place', medal: '🥇', ring: 'border-amber-400/70 bg-gradient-to-b from-amber-500/20 to-gray-900', height: 'sm:pb-8' },
+        1: { label: '2nd Place', medal: '🥈', ring: 'border-gray-400/50 bg-gradient-to-b from-gray-400/15 to-gray-900', height: 'sm:pb-4' },
+        2: { label: '3rd Place', medal: '🥉', ring: 'border-amber-700/60 bg-gradient-to-b from-amber-800/20 to-gray-900', height: 'sm:pb-2' }
+      };
+
+      document.getElementById('lb-podium').innerHTML = top3.map(p => {
+        const rankIdx = allSorted.indexOf(p);
+        const st = podiumStyles[rankIdx] || podiumStyles[2];
+        return `
+          <div class="rounded-2xl border p-5 text-center shadow-xl ${st.ring} ${st.height}">
+            <div class="text-2xl mb-1">${st.medal}</div>
+            <div class="text-4xl mb-2">${p.avatar}</div>
+            <div class="font-display font-bold text-base text-white truncate">${p.name}</div>
+            <div class="text-xs text-gray-400 mb-3">${p.dept}</div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-black/50 border border-amber-500/30 font-display font-bold text-lg text-amber-300">
+              🪙 ${(p.chips || 0).toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Filtered table rows
+      const filtered = allSorted.filter(p => {
+        const matchDept = lbSelectedDept === 'All' || p.dept === lbSelectedDept;
+        const matchSearch = !searchQ || p.name.toLowerCase().includes(searchQ) || p.dept.toLowerCase().includes(searchQ);
+        return matchDept && matchSearch;
+      });
+
+      document.getElementById('lb-table-body').innerHTML = filtered.length ? filtered.map(p => {
+        const globalRank = allSorted.indexOf(p) + 1;
+        const isMe = me && p.id === me.id;
+        const table = TABLES.find(t => t.id === p.currentTableId);
+        const statusHtml = table
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${table.icon} ${table.name}</span>`
+          : `<span class="text-xs text-gray-500">In Lobby</span>`;
+
+        return `
+          <tr class="${isMe ? 'bg-amber-500/10' : 'hover:bg-gray-800/40'} transition">
+            <td class="py-3.5 px-4 font-display font-bold ${globalRank <= 3 ? 'text-amber-400' : 'text-gray-400'}">#${globalRank}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl">${p.avatar}</span>
+                <span class="font-semibold text-white">${p.name} ${isMe ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-gray-950 font-bold">YOU</span>' : ''}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-md bg-gray-800 text-gray-300 text-xs font-semibold">${p.dept}</span></td>
+            <td class="py-3.5 px-4">${statusHtml}</td>
+            <td class="py-3.5 px-4 text-right text-gray-300 font-medium">+${(p.biggestWin || 0).toLocaleString()}</td>
+            <td class="py-3.5 px-4 text-right font-display font-bold text-amber-300">${(p.chips || 0).toLocaleString()} 🪙</td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="6" class="py-8 text-center text-gray-500">No players match your filter.</td></tr>`;
+
+      // Sticky "Your Position" Bar
+      if (me) {
+        const myIdx = allSorted.findIndex(p => p.id === me.id);
+        const myRank = myIdx + 1;
+        document.getElementById('sticky-rank').textContent = `#${myRank}`;
+        document.getElementById('sticky-avatar').textContent = me.avatar;
+        document.getElementById('sticky-name').textContent = `(${me.name})`;
+        document.getElementById('sticky-chips').textContent = (me.chips || 0).toLocaleString();
+
+        if (myIdx === 0) {
+          document.getElementById('sticky-next-hint').textContent = '👑 You are #1 on the Fest Leaderboard!';
+        } else {
+          const nextPlayer = allSorted[myIdx - 1];
+          const diff = (nextPlayer.chips - me.chips) + 1;
+          document.getElementById('sticky-next-hint').textContent = `${diff.toLocaleString()} more chips to overtake #${myRank - 1} (${nextPlayer.name})`;
+        }
+      }
+    };
+
+    // ==================== BOOTSTRAP ====================
+    window.onload = function() {
+      renderAvatarPicker();
+      initFirebase();
+    };
+  </script>
+
+  <!-- ==================== MASCOT & RUNAWAY BUTTON SCRIPT ==================== -->
+  <script>
+    (function () {
+      const bubble = document.getElementById('mascot-bubble');
+      const head = document.getElementById('mascot-head');
+      const moodBadge = document.getElementById('mascot-mood-badge');
+      const runawayBtn = document.getElementById('runaway-claim-btn');
+
+      let currentMood = 'HAPPY';
+      let lastCommentTime = 0;
+      let fadeTimer = null;
+      let idleTimer = null;
+      let wasHidden = false;
+      let bottomTriggered = false;
+      const lastLineByAction = {};
+
+      const moodStyles = {
+        'HAPPY': { bg: '#065f46', color: '#a7f3d0' },
+        'BORED': { bg: '#475569', color: '#e2e8f0' },
+        'MISSED YOU': { bg: '#831843', color: '#fbcfe8' },
+        'ANNOYED': { bg: '#7f1d1d', color: '#fecaca' },
+        'NERVOUS': { bg: '#854d0e', color: '#fef08a' },
+        'PANICKING': { bg: '#881337', color: '#fecdd3' }
+      };
+
+      const comments = {
+        click: {
+          HAPPY: [
+            "Ooh, decisive click! High roller energy!",
+            "That button felt the love. Keep going!"
+          ],
+          BORED: [
+            "Oh, look who finally remembered they have a mouse.",
+            "A click! I was starting to think you were a statue."
+          ],
+          'MISSED YOU': [
+            "Click away, my favorite human is back!",
+            "Every click with you feels like a jackpot."
+          ],
+          ANNOYED: [
+            "Don't take your anger out on the other buttons.",
+            "Click, click, click. You're still not catching me."
+          ]
+        },
+        scrollBottom: {
+          HAPPY: [
+            "You made it to the bottom! No secret chips down here, though.",
+            "Rock bottom? Nah, just the footer. Head back up!"
+          ],
+          BORED: [
+            "Scrolling to the bottom won't make me less bored.",
+            "Congrats, you found the footer. Thrilling."
+          ],
+          'MISSED YOU': [
+            "Checking every corner since you got back? Cute.",
+            "Even the footer missed you!"
+          ],
+          ANNOYED: [
+            "Running all the way to the bottom won't help you.",
+            "There's nothing down here except my patience."
+          ]
+        },
+        input: {
+          HAPPY: [
+            "Typing like a pro! Hope that's a lucky alias.",
+            "Ooh, I love watching people type. Very mysterious."
+          ],
+          BORED: [
+            "Searching for your dignity too, or just typing?",
+            "Tap-tap-tap. Wake me up when you hit Enter."
+          ],
+          'MISSED YOU': [
+            "Type whatever you want, I'm just glad you're here!",
+            "I missed the sound of your keyboard."
+          ],
+          ANNOYED: [
+            "Typing aggressively won't make the button sit still.",
+            "Careful, you'll wear out the keyboard."
+          ]
+        },
+        hoverVisual: {
+          HAPPY: [
+            "Admiring the casino art? Pure class.",
+            "Looking sharp! Almost as sharp as my bow tie."
+          ],
+          BORED: [
+            "Staring at icons won't deal the cards for you.",
+            "Yes, very pretty. Are we going to play or just window-shop?"
+          ],
+          'MISSED YOU': [
+            "Checking out the sights now that you're back?",
+            "Everything shines brighter when you're looking at it."
+          ],
+          ANNOYED: [
+            "Hands off the decor, pal.",
+            "Hovering there won't bribe me."
+          ]
+        },
+        copy: {
+          HAPPY: [
+            "Ctrl+C! Taking notes for your winning strategy?",
+            "Copied! Don't worry, I won't tell the pit boss."
+          ],
+          BORED: [
+            "Copying text? Must be a slow Tuesday.",
+            "Paste it somewhere exciting, I dare you."
+          ],
+          'MISSED YOU': [
+            "You can copy anything you want, welcome back!",
+            "Taking a souvenir with you?"
+          ],
+          ANNOYED: [
+            "Hey! Put that text back where you found it.",
+            "Copying my casino's secrets? Rude."
+          ]
+        },
+        dblclick: {
+          HAPPY: [
+            "Double-click! Twice the enthusiasm!",
+            "Whoa, easy there, trigger-happy!"
+          ],
+          BORED: [
+            "Double-clicking won't speed up time.",
+            "One click wasn't enough?"
+          ],
+          'MISSED YOU': [
+            "So excited to be back you clicked twice!",
+            "Double the clicks, double the love."
+          ],
+          ANNOYED: [
+            "Stop poking the screen!",
+            "Double-clicking me won't make me cooperate."
+          ]
+        }
+      };
+
+      function showComment(text, force = false) {
+        const now = Date.now();
+        if (!force && now - lastCommentTime < 2000) return;
+        lastCommentTime = now;
+
+        bubble.textContent = text;
+        bubble.classList.add('visible');
+
+        clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(() => {
+          bubble.classList.remove('visible');
+        }, 3000);
+      }
+
+      function pickLine(action) {
+        const era = window.FestEra || 'now';
+        const eraComments = {
+          '1999': {
+            click: [
+              "Hold on, this is loading on dial-up… *screeching modem noises*",
+              "Clicked! Saving your Fest Chips onto a 1.44MB floppy disk!"
+            ],
+            scrollBottom: [
+              "You scrolled to the bottom! Sign my guestbook while you're down there!",
+              "Careful, if someone picks up the landline phone we'll lose connection!"
+            ],
+            input: [
+              "Typing on a beige mechanical keyboard? Respect, visitor #000042!",
+              "Wait for Netscape Navigator 4.0 to finish rendering that letter…"
+            ],
+            hoverVisual: [
+              "Behold, 16-bit pixel art! Took 4 minutes to download over 56k.",
+              "Don't stare at the tiled stars too long or your CRT monitor will burn in!"
+            ],
+            copy: [
+              "Right-click > Copy! Hope you're pasting that into Notepad.exe!",
+              "Copied! Putting it on your GeoCities page?"
+            ],
+            dblclick: [
+              "Whoa, you double-clicked like you're opening Minesweeper!",
+              "Easy on that ball-mouse, clean the lint out first!"
+            ]
+          },
+          '2010': {
+            click: [
+              "So glossy! Clicking feels just like a shiny Web 2.0 Aqua button!",
+              "Nice click! Want me to share your chip streak on FarmVille?"
+            ],
+            scrollBottom: [
+              "Scrolled to the footer! Look at those sweet Web 2.0 drop shadows!",
+              "Bottom of the page! Hang on, Adobe Flash Player needs an update."
+            ],
+            input: [
+              "Typing on your brand-new iPhone 4? Don't hold it the wrong way!",
+              "Status update: Playing Fest Casino Night. Feeling glossy!"
+            ],
+            hoverVisual: [
+              "Check out that specular highlight—pure 2010 gradient magic!",
+              "Ooh, shiny! Every card has 40% more drop shadow than necessary."
+            ],
+            copy: [
+              "Copied! Are you tweeting that from TweetDeck?",
+              "Ctrl+C! Saving that before your BlackBerry battery dies."
+            ],
+            dblclick: [
+              "Double-click! Did you just 'Poke' my Web 2.0 avatar?",
+              "Twice the clicks, twice the glossy reflections!"
+            ]
+          },
+          '2077': {
+            click: [
+              "Neural-click registered. Transmitting Fest Chips via quantum link…",
+              "Button actuated, choom. Neon grid synced at 240Hz."
+            ],
+            scrollBottom: [
+              "Sector bottom scanned. Zero rogue AIs detected in the footer.",
+              "Holographic boundary reached. Reversing vertical thrusters."
+            ],
+            input: [
+              "Direct brain-to-input stream detected. Keep typing, cyber-roller.",
+              "Encrypting keystrokes in 4096-bit neon cipher…"
+            ],
+            hoverVisual: [
+              "Hologram optics locked onto target. Looks preem, doesn't it?",
+              "Scanning SVG vectors… cybernetic aesthetic confirmed."
+            ],
+            copy: [
+              "Data shard extracted to local cyber-deck clipboard.",
+              "Memory copy complete. Don't let NetWatch trace those chips!"
+            ],
+            dblclick: [
+              "Double-tap neural impulse! Overclocking mascot thrusters!",
+              "Whoa, watch the cyber-optics—that tickles in 4D!"
+            ]
+          }
+        };
+
+        const pool = (era !== 'now' && eraComments[era] && eraComments[era][action])
+          ? eraComments[era][action]
+          : ((comments[action] && comments[action][currentMood]) || comments[action].HAPPY);
+
+        const last = lastLineByAction[action + '_' + era];
+        const choices = pool.length > 1 ? pool.filter(line => line !== last) : pool;
+        const chosen = choices[Math.floor(Math.random() * choices.length)];
+        lastLineByAction[action + '_' + era] = chosen;
+        return chosen;
+      }
+
+      function setMood(newMood, reasonText, forceComment = false) {
+        if (currentMood !== newMood) {
+          currentMood = newMood;
+          head.setAttribute('data-mood', newMood);
+          moodBadge.textContent = newMood;
+          const style = moodStyles[newMood] || moodStyles.HAPPY;
+          moodBadge.style.background = style.bg;
+          moodBadge.style.color = style.color;
+
+          // Trigger 3D spin + bounce animation
+          head.classList.remove('mascot-mood-anim');
+          void head.offsetWidth;
+          head.classList.add('mascot-mood-anim');
+          setTimeout(() => head.classList.remove('mascot-mood-anim'), 700);
+        }
+        if (reasonText) {
+          showComment(reasonText, forceComment);
+        }
+      }
+
+      // 15-second idle timer -> BORED
+      function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        if (currentMood === 'BORED') {
+          setMood('HAPPY', "Oh! You're alive! Welcome back to the table.", false);
+        }
+        idleTimer = setTimeout(() => {
+          setMood('BORED', "Hello? Earth to high roller? I'm literally twiddling my feathers here.", true);
+        }, 15000);
+      }
+
+      ['mousemove', 'keydown', 'scroll', 'click', 'touchstart'].forEach(evt => {
+        window.addEventListener(evt, resetIdleTimer, { passive: true });
+      });
+      resetIdleTimer();
+
+      // Tab switch -> MISSED YOU
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          wasHidden = true;
+        } else if (wasHidden) {
+          wasHidden = false;
+          setMood('MISSED YOU', "You came back! I thought you left me for another casino!", true);
+          resetIdleTimer();
+        }
+      });
+
+      // Action 1: Clicks on buttons or links
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#mascot-widget')) {
+          showComment("Hey, that tickles! Watch the feathers.", true);
+          return;
+        }
+        if (e.target.closest('button, a')) {
+          showComment(pickLine('click'));
+        }
+      });
+
+      // Action 2: Scroll to bottom
+      window.addEventListener('scroll', () => {
+        const nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 60);
+        if (nearBottom && !bottomTriggered) {
+          bottomTriggered = true;
+          showComment(pickLine('scrollBottom'));
+        } else if (!nearBottom) {
+          bottomTriggered = false;
+        }
+      }, { passive: true });
+
+      // Action 3: Typing in a field
+      document.addEventListener('input', (e) => {
+        if (e.target.matches('input, textarea')) {
+          showComment(pickLine('input'));
+        }
+      });
+
+      // Action 4: Hovering over an image / SVG / playing card
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('#mascot-widget')) return;
+        if (e.target.closest('img, svg, .playing-card')) {
+          showComment(pickLine('hoverVisual'));
+        }
+      });
+
+      // Action 5: Copying text
+      document.addEventListener('copy', () => {
+        showComment(pickLine('copy'));
+      });
+
+      // Bonus Action: Double-click
+      document.addEventListener('dblclick', (e) => {
+        if (!e.target.closest('#mascot-widget')) {
+          showComment(pickLine('dblclick'));
+        }
+      });
+
+      // THE RUNAWAY BUTTON (Keyboard Tab + Enter is never blocked)
+      if (runawayBtn) {
+        let chaseCount = 0;
+        let surrendered = false;
+        const mockLines = [
+          "Haha, too slow! Catch me if you can!",
+          "Nice try! That button has commitment issues.",
+          "Nope! Third time's NOT the charm!"
+        ];
+        const offsets = [
+          { x: 65, y: -38 },
+          { x: -70, y: 24 },
+          { x: 55, y: 32 }
+        ];
+
+        runawayBtn.addEventListener('mouseenter', () => {
+          if (surrendered) return;
+          if (chaseCount < 3) {
+            const pos = offsets[chaseCount % offsets.length];
+            runawayBtn.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+            setMood('ANNOYED', mockLines[chaseCount], true);
+            chaseCount++;
+          } else {
+            surrendered = true;
+            runawayBtn.style.transform = 'translate(0, 0)';
+            setMood('ANNOYED', "Fine. You win.", true);
+          }
+        });
+      }
+
+      // Expose helper hooks for Drop 3 (Interview Showdown & CEO Reward)
+      window.setMascotInterviewMood = function(mood, comment) {
+        setMood(mood, comment, !!comment);
+      };
+      window.applyCeoMascotOutfit = function(unlocked) {
+        head.classList.toggle('ceo-unlocked', !!unlocked);
+        const nameEl = document.getElementById('mascot-name');
+        if (nameEl) {
+          nameEl.textContent = unlocked ? '👑 CEO Chips' : 'Chips the Owl';
+        }
+      };
+
+      // Check persisted CEO reward on startup
+      try {
+        const saved = JSON.parse(localStorage.getItem('fest_interview_record') || '{}');
+        if (saved.hiredUnlocked) window.applyCeoMascotOutfit(true);
+      } catch (e) {}
+
+      // Expose era greeting hook
+      window.showMascotEraGreeting = function(era) {
+        const greetings = {
+          '1999': "Hold on, this is loading on dial-up… Welcome to 1999!",
+          '2010': "Check out my glossy Web 2.0 shine! It's 2010, baby!",
+          '2077': "Hologram neural-link online. Welcome to 2077, choom!",
+          'now': "Back in the present! Looking crisp and modern."
+        };
+        showComment(greetings[era] || greetings.now, true);
+      };
+
+      // ==================== CONTINUOUS FLOATING & VIEWPORT REBOUND LOOP ====================
+      const widget = document.getElementById('mascot-widget');
+      const margin = 14;
+      let posX = Math.max(margin, window.innerWidth - 130);
+      let posY = Math.max(margin, window.innerHeight - 150);
+      let velX = -1.15;
+      let velY = -0.85;
+
+      function clampMascotToViewport() {
+        const rect = widget.getBoundingClientRect();
+        const w = rect.width || 96;
+        const h = rect.height || 118;
+        const maxX = Math.max(margin, window.innerWidth - w - margin);
+        const maxY = Math.max(margin, window.innerHeight - h - margin);
+        if (posX < margin) posX = margin;
+        if (posX > maxX) posX = maxX;
+        if (posY < margin) posY = margin;
+        if (posY > maxY) posY = maxY;
+        widget.classList.toggle('bubble-right', posX < window.innerWidth / 2);
+        widget.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
+      }
+
+      window.addEventListener('resize', clampMascotToViewport, { passive: true });
+
+      function animateMascot() {
+        const rect = widget.getBoundingClientRect();
+        const w = rect.width || 96;
+        const h = rect.height || 118;
+        const maxX = Math.max(margin, window.innerWidth - w - margin);
+        const maxY = Math.max(margin, window.innerHeight - h - margin);
+
+        posX += velX;
+        posY += velY;
+
+        if (posX <= margin) {
+          posX = margin;
+          velX = Math.abs(velX);
+        } else if (posX >= maxX) {
+          posX = maxX;
+          velX = -Math.abs(velX);
+        }
+
+        if (posY <= margin) {
+          posY = margin;
+          velY = Math.abs(velY);
+        } else if (posY >= maxY) {
+          posY = maxY;
+          velY = -Math.abs(velY);
+        }
+
+        widget.classList.toggle('bubble-right', posX < window.innerWidth / 2);
+        widget.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
+        requestAnimationFrame(animateMascot);
+      }
+
+      clampMascotToViewport();
+      requestAnimationFrame(animateMascot);
+    })();
+  </script>
+
+  <!-- ==================== DROP 3: HIRE OR FIRE — INTERVIEW SHOWDOWN SCRIPT ==================== -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fest_interview_record';
+      let record = { wins: 0, losses: 0, hiredUnlocked: false };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        record = {
+          wins: parsed.wins || 0,
+          losses: parsed.losses || 0,
+          hiredUnlocked: !!parsed.hiredUnlocked
+        };
+      } catch (e) {}
+
+      // Question bank specifically about Fest Casino Night (9 questions, 3 reply strengths each)
+      const QUESTION_BANK = [
+        {
+          question: "Why should Neon Mirage hire you over a toaster? You give everyone 1,000 free Fest Chips on day one!",
+          replies: [
+            { text: "A toaster only burns bread; I bring 1,000 free Fest Chips and zero financial heartbreak!", type: "witty", damage: 25, rexLine: "Tch... okay, zero-debt onboarding actually slaps." },
+            { text: "Free play chips keep the whole campus engaged without real-money risk.", type: "safe", damage: 10, rexLine: "Safe corporate answer. Boring, but acceptable." },
+            { text: "Wait... does the toaster come with a dental plan?", type: "cringe", damage: -20, rexLine: "Next! HR, escort this owl out." }
+          ]
+        },
+        {
+          question: "Your 'Claim 1,000 Fest Chips' button literally runs away from the user's mouse. Explain yourself!",
+          replies: [
+            { text: "Only high rollers with fast reflexes—or keyboard pros using Tab + Enter—deserve the VIP feel!", type: "witty", damage: 25, rexLine: "Wait—accessible AND chaotic? I hate how much I respect that." },
+            { text: "It's just a fun little surprise before entering the casino lobby.", type: "safe", damage: 10, rexLine: "Predictable spin. My patience barely flinched." },
+            { text: "Honestly, the button is terrified of commitment, just like me.", type: "cringe", damage: -20, rexLine: "At least you're honest about being unhireable." }
+          ]
+        },
+        {
+          question: "What happens at Fest Casino Night when a player loses every single chip? Do you just laugh at them?",
+          replies: [
+            { text: "Never! Our Bust Relief button drops +250 rescue chips so nobody gets left in the cold.", type: "witty", damage: 25, rexLine: "Gah! Empathy AND retention metrics?! Stop making sense!" },
+            { text: "They can use the one-time Bust Relief option to get 250 more chips.", type: "safe", damage: 10, rexLine: "Reading the manual aloud isn't impressive, bird." },
+            { text: "I tell them to go cry in the Leaderboard search bar.", type: "cringe", damage: -20, rexLine: "Even I'm a shark and THAT was too cold." }
+          ]
+        },
+        {
+          question: "In Blackjack 21, why would any player pick Fest Casino Night over our flashy Neon Mirage tables?",
+          replies: [
+            { text: "Because our emerald felt deals clean 3:2 Blackjacks without blinding players in neon magenta!", type: "witty", damage: 25, rexLine: "HEY! Neon magenta is a lifestyle choice, owl!" },
+            { text: "We offer Hit, Stand, and Double Down with fair deck shuffling.", type: "safe", damage: 10, rexLine: "Textbook. You sound like a PDF." },
+            { text: "I usually forget whether Ace is 1 or 11 anyway.", type: "cringe", damage: -20, rexLine: "You're applying to a CASINO and you don't know Aces?!" }
+          ]
+        },
+        {
+          question: "Talk to me about Fest Roulette. Zero to 36—why should I trust an owl near a spinning wheel?",
+          replies: [
+            { text: "Because with 360-degree owl vision, I spot a 36x single-number hit before the ball even drops!", type: "witty", damage: 25, rexLine: "Okay, sharp eyes... I'll give you half a smirk for that." },
+            { text: "Our roulette supports Red, Black, Dozens, and Green 0 payouts.", type: "safe", damage: 10, rexLine: "Riveting. Did you copy-paste that from Rules Guide?" },
+            { text: "I get dizzy looking at the wheel and usually bet on purple.", type: "cringe", damage: -20, rexLine: "There IS NO PURPLE on a roulette wheel!" }
+          ]
+        },
+        {
+          question: "Where do you see yourself in 5 minutes if Card Hi-Lo Streak goes wrong?",
+          replies: [
+            { text: "Cashing out at a 12x streak multiplier while your jaw hits the Neon Mirage floor!", type: "witty", damage: 25, rexLine: "Bold claim! My blood pressure just spiked." },
+            { text: "Playing it smart and cashing out after a safe 1.4x or 2.0x call.", type: "safe", damage: 10, rexLine: "Risk-averse. Not bad, not thrilling." },
+            { text: "Probably hiding under Table 4 hoping ties don't count.", type: "cringe", damage: -20, rexLine: "Ties push safely! Do you even work at your own casino?!" }
+          ]
+        },
+        {
+          question: "Your 7 Up / 7 Down Dice game pays 5x on Exact 7. Isn't that way too generous?",
+          replies: [
+            { text: "It's called 'Fest' Casino Night, Rex—we bring hype to the campus, not Stingy Shark vibes!", type: "witty", damage: 25, rexLine: "Oof! Low blow on the shark pun... I'm sweating." },
+            { text: "The 5x payout balances the lower probability of rolling an exact 7.", type: "safe", damage: 10, rexLine: "Basic math. Congratulations, you passed 4th grade." },
+            { text: "Wait, two 6-sided dice can roll a 1, right?", type: "cringe", damage: -20, rexLine: "Two dice minimum is 2! Security!" }
+          ]
+        },
+        {
+          question: "Your entire job right now is sitting in the corner making sarcastic comments at visitors. Call that a career?",
+          replies: [
+            { text: "Hey, commenting on clicks, scrolls, copies, and 15-second naps in full 3D is elite multitasking!", type: "witty", damage: 25, rexLine: "Ugh... fine, your 3D CSS posture IS better than mine." },
+            { text: "Interactive feedback makes the platform feel more alive for users.", type: "safe", damage: 10, rexLine: "Buzzword bingo! You get a tiny polite nod." },
+            { text: "Sometimes I forget what tab I'm on and just stare at the floor.", type: "cringe", damage: -20, rexLine: "We're definitely not hiring a spacing-out owl." }
+          ]
+        },
+        {
+          question: "[HARD MODE] Give me one reason our Leaderboard players shouldn't abandon Fest Casino Night tonight!",
+          hardOnly: true,
+          replies: [
+            { text: "Because real campus bragging rights on our live Leaderboard beat fake neon bots every single night!", type: "witty", damage: 25, rexLine: "Grrr! Don't call my Mirage VIPs bots!" },
+            { text: "Players enjoy tracking their department rank and chip totals.", type: "safe", damage: 10, rexLine: "Mildly convincing. Moving on." },
+            { text: "Actually, your neon purple theme DOES look kinda cool...", type: "cringe", damage: -20, rexLine: "You just pitched MY company against yourself! Embarrassing!" }
+          ]
+        }
+      ];
+
+      // DOM elements
+      const winsEl = document.getElementById('iw-wins');
+      const lossesEl = document.getElementById('iw-losses');
+      const rewardPill = document.getElementById('interview-reward-pill');
+      const diffSelect = document.getElementById('iw-difficulty');
+      const confBox = document.getElementById('iw-confidence-box');
+      const patBox = document.getElementById('iw-patience-box');
+      const confVal = document.getElementById('iw-confidence-val');
+      const patVal = document.getElementById('iw-patience-val');
+      const confBar = document.getElementById('iw-confidence-bar');
+      const patBar = document.getElementById('iw-patience-bar');
+      const candMoodEl = document.getElementById('iw-candidate-mood');
+      const comboBadge = document.getElementById('iw-combo-badge');
+
+      const startScreen = document.getElementById('iw-start-screen');
+      const battleStage = document.getElementById('iw-battle-stage');
+      const endScreen = document.getElementById('iw-end-screen');
+      const startBtn = document.getElementById('iw-start-btn');
+      const rematchBtn = document.getElementById('iw-rematch-btn');
+      const roundLabel = document.getElementById('iw-round-label');
+      const timerBar = document.getElementById('iw-timer-bar');
+      const timerText = document.getElementById('iw-timer-text');
+      const questionEl = document.getElementById('iw-question-text');
+      const reactionBox = document.getElementById('iw-reaction-box');
+      const repliesGrid = document.getElementById('iw-replies-grid');
+      const superBtn = document.getElementById('iw-super-btn');
+      const nextBtn = document.getElementById('iw-next-btn');
+
+      let confidence = 100;
+      let patience = 100;
+      let roundIndex = 0;
+      let deck = [];
+      let wittyStreak = 0;
+      let totalWitty = 0;
+      let superUsed = false;
+      let roundLocked = false;
+      let typeInterval = null;
+      let countdownInterval = null;
+      let timeLeft = 10;
+      let maxTime = 10;
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function syncRecordUI() {
+        winsEl.textContent = record.wins;
+        lossesEl.textContent = record.losses;
+        rewardPill.classList.toggle('hidden', !record.hiredUnlocked);
+        if (window.applyCeoMascotOutfit) {
+          window.applyCeoMascotOutfit(record.hiredUnlocked);
+        }
+      }
+
+      function saveRecord() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+        } catch (e) {}
+        syncRecordUI();
+      }
+
+      function shakeMeter(box) {
+        box.classList.remove('meter-hit-shake', 'meter-hit-flash');
+        void box.offsetWidth;
+        box.classList.add('meter-hit-shake', 'meter-hit-flash');
+      }
+
+      function updateMeters() {
+        confidence = Math.max(0, Math.min(100, confidence));
+        patience = Math.max(0, Math.min(100, patience));
+
+        confVal.textContent = `${confidence} / 100`;
+        patVal.textContent = `${patience} / 100`;
+        confBar.style.width = `${confidence}%`;
+        patBar.style.width = `${patience}%`;
+
+        // Update Candidate mood based on Confidence (Drop 2 integration)
+        if (confidence >= 65) {
+          candMoodEl.textContent = 'CONFIDENT';
+          candMoodEl.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300';
+          if (window.setMascotInterviewMood) window.setMascotInterviewMood('HAPPY');
+        } else if (confidence >= 30) {
+          candMoodEl.textContent = 'NERVOUS';
+          candMoodEl.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-900/70 text-amber-300';
+          if (window.setMascotInterviewMood) window.setMascotInterviewMood('NERVOUS', "Uh oh... feathers are getting sweaty.");
+        } else {
+          candMoodEl.textContent = 'PANICKING';
+          candMoodEl.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-900/80 text-rose-200 animate-pulse';
+          if (window.setMascotInterviewMood) window.setMascotInterviewMood('PANICKING', "ABORT! ABORT! My confidence is melting!");
+        }
+
+        // Update Combo Badge
+        if (wittyStreak >= 2) {
+          comboBadge.classList.remove('hidden');
+          comboBadge.textContent = wittyStreak >= 3 ? `🔥 ${wittyStreak}x DOUBLE DMG!` : `🔥 ${wittyStreak}x STREAK`;
+        } else {
+          comboBadge.classList.add('hidden');
+        }
+
+        // Super Move availability (unlocked after 2 witty replies)
+        if (!superUsed && totalWitty >= 2 && !roundLocked) {
+          superBtn.disabled = false;
+          superBtn.textContent = '⚡ SUPER: Counter-Question (READY!)';
+        } else if (superUsed) {
+          superBtn.disabled = true;
+          superBtn.textContent = '⚡ SUPER: Counter-Question (Used)';
+        } else {
+          superBtn.disabled = true;
+          superBtn.textContent = `⚡ SUPER: Counter-Question (${totalWitty}/2 Witty)`;
+        }
+      }
+
+      function clearTimers() {
+        clearInterval(typeInterval);
+        clearInterval(countdownInterval);
+      }
+
+      function getDiffSettings() {
+        const val = diffSelect.value;
+        if (val === 'easy') return { time: 12, cringePenalty: 15, timeoutPenalty: 15 };
+        if (val === 'hard') return { time: 7, cringePenalty: 25, timeoutPenalty: 25 };
+        return { time: 10, cringePenalty: 20, timeoutPenalty: 20 };
+      }
+
+      function startGame() {
+        clearTimers();
+        const diff = getDiffSettings();
+        maxTime = diff.time;
+        confidence = 100;
+        patience = 100;
+        roundIndex = 0;
+        wittyStreak = 0;
+        totalWitty = 0;
+        superUsed = false;
+
+        const pool = diffSelect.value === 'hard'
+          ? QUESTION_BANK
+          : QUESTION_BANK.filter(q => !q.hardOnly);
+        deck = shuffle(pool);
+
+        startScreen.classList.add('hidden');
+        endScreen.classList.add('hidden');
+        battleStage.classList.remove('hidden');
+        updateMeters();
+        loadRound();
+      }
+
+      function loadRound() {
+        clearTimers();
+        if (roundIndex >= deck.length) {
+          deck = shuffle(QUESTION_BANK.filter(q => diffSelect.value === 'hard' || !q.hardOnly));
+          roundIndex = 0;
+        }
+        roundLocked = false;
+        const item = deck[roundIndex];
+        roundLabel.textContent = `Round ${roundIndex + 1}`;
+        reactionBox.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        repliesGrid.innerHTML = '';
+
+        // Reset timer UI
+        timeLeft = maxTime;
+        timerText.textContent = `${timeLeft}s`;
+        timerBar.style.width = '100%';
+        timerBar.className = 'h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 transition-all duration-200';
+
+        // Typewriter effect for Rex's question
+        questionEl.textContent = '';
+        let charIdx = 0;
+        const fullText = item.question;
+        typeInterval = setInterval(() => {
+          charIdx++;
+          questionEl.textContent = fullText.slice(0, charIdx);
+          if (charIdx >= fullText.length) {
+            clearInterval(typeInterval);
+            renderReplies(item);
+            startCountdown();
+          }
+        }, 20);
+      }
+
+      function renderReplies(item) {
+        const shuffledReplies = shuffle(item.replies);
+        repliesGrid.innerHTML = '';
+        shuffledReplies.forEach(rep => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-gray-900/90 hover:bg-fuchsia-950/60 border border-gray-700 hover:border-cyan-400/70 text-sm text-gray-100 font-medium transition flex items-center justify-between gap-3';
+          btn.innerHTML = `<span>${rep.text}</span><span class="text-[11px] text-cyan-300/80 font-bold shrink-0">Pick →</span>`;
+          btn.onclick = () => handleAnswer(rep);
+          repliesGrid.appendChild(btn);
+        });
+        updateMeters();
+      }
+
+      function startCountdown() {
+        clearInterval(countdownInterval);
+        countdownInterval = setInterval(() => {
+          if (roundLocked) {
+            clearInterval(countdownInterval);
+            return;
+          }
+          timeLeft--;
+          timerText.textContent = `${Math.max(0, timeLeft)}s`;
+          const pct = Math.max(0, (timeLeft / maxTime) * 100);
+          timerBar.style.width = `${pct}%`;
+          if (timeLeft <= 3) {
+            timerBar.className = 'h-full bg-rose-500 animate-pulse transition-all duration-200';
+          }
+          if (timeLeft <= 0) {
+            clearInterval(countdownInterval);
+            handleTimeout();
+          }
+        }, 1000);
+      }
+
+      function handleTimeout() {
+        if (roundLocked) return;
+        roundLocked = true;
+        clearTimers();
+        const penalty = getDiffSettings().timeoutPenalty;
+        wittyStreak = 0;
+        confidence -= penalty;
+        shakeMeter(confBox);
+        disableReplyButtons();
+        showReaction(`⏰ TIME'S UP! Rex glares: "Froze under pressure? Confidence −${penalty}!"`, 'rose');
+        finalizeExchange();
+      }
+
+      function handleAnswer(rep) {
+        if (roundLocked) return;
+        roundLocked = true;
+        clearTimers();
+        disableReplyButtons();
+
+        if (rep.type === 'witty') {
+          wittyStreak++;
+          totalWitty++;
+          const dmg = wittyStreak >= 3 ? rep.damage * 2 : rep.damage;
+          patience -= dmg;
+          shakeMeter(patBox);
+          const comboTag = wittyStreak >= 3 ? ' 🔥 3x COMBO DOUBLE DAMAGE!' : '';
+          showReaction(`💬 Rex: "${rep.rexLine}" (Patience −${dmg}${comboTag})`, 'cyan');
+        } else if (rep.type === 'safe') {
+          wittyStreak = 0;
+          patience -= rep.damage;
+          shakeMeter(patBox);
+          showReaction(`💬 Rex: "${rep.rexLine}" (Patience −${rep.damage})`, 'emerald');
+        } else {
+          wittyStreak = 0;
+          const penalty = getDiffSettings().cringePenalty;
+          confidence -= penalty;
+          shakeMeter(confBox);
+          showReaction(`💀 Rex: "${rep.rexLine}" (Cringe backfire! Confidence −${penalty})`, 'rose');
+        }
+
+        finalizeExchange();
+      }
+
+      superBtn.addEventListener('click', () => {
+        if (roundLocked || superUsed || totalWitty < 2) return;
+        roundLocked = true;
+        superUsed = true;
+        clearTimers();
+        disableReplyButtons();
+
+        const superDmg = 35;
+        patience -= superDmg;
+        confidence += 10;
+        shakeMeter(patBox);
+        showReaction(`⚡ COUNTER-QUESTION! Chips asks: "Why is Neon Mirage hiring an owl if your own retention is leaking?!" — Rex stammers! (Patience −${superDmg}, Confidence +10)`, 'amber');
+        finalizeExchange();
+      });
+
+      function disableReplyButtons() {
+        repliesGrid.querySelectorAll('button').forEach(b => {
+          b.disabled = true;
+          b.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+        superBtn.disabled = true;
+      }
+
+      function showReaction(msg, tone) {
+        const styles = {
+          cyan: 'bg-cyan-950/60 border-cyan-500/40 text-cyan-200',
+          emerald: 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200',
+          rose: 'bg-rose-950/60 border-rose-500/40 text-rose-200',
+          amber: 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+        };
+        reactionBox.className = `rounded-2xl px-4 py-3 text-sm font-medium border ${styles[tone] || styles.cyan}`;
+        reactionBox.textContent = msg;
+        reactionBox.classList.remove('hidden');
+      }
+
+      function finalizeExchange() {
+        updateMeters();
+        if (patience <= 0) {
+          setTimeout(() => showEndScreen(true), 700);
+        } else if (confidence <= 0) {
+          setTimeout(() => showEndScreen(false), 700);
+        } else {
+          roundIndex++;
+          nextBtn.classList.remove('hidden');
+        }
+      }
+
+      function showEndScreen(won) {
+        clearTimers();
+        battleStage.classList.add('hidden');
+        endScreen.classList.remove('hidden');
+
+        const emojiEl = document.getElementById('iw-end-emoji');
+        const titleEl = document.getElementById('iw-end-title');
+        const descEl = document.getElementById('iw-end-desc');
+        const rewardNote = document.getElementById('iw-end-reward-note');
+
+        if (won) {
+          record.wins++;
+          record.hiredUnlocked = true;
+          saveRecord();
+          emojiEl.textContent = '👑🦉';
+          titleEl.textContent = "YOU'RE HIRED!";
+          titleEl.className = 'font-display text-2xl sm:text-3xl font-bold text-amber-300';
+          descEl.textContent = 'Rex "The Shark" Ledger threw his clipboard in awe. Chips conquered Neon Mirage—and brought the CEO Crown back home to Fest Casino Night!';
+          rewardNote.classList.remove('hidden');
+          if (window.setMascotInterviewMood) {
+            window.setMascotInterviewMood('HAPPY', "YOU'RE HIRED! Check out my shiny new CEO crown!");
+          }
+        } else {
+          record.losses++;
+          saveRecord();
+          emojiEl.textContent = '📄💸';
+          titleEl.textContent = "We'll get back to you…";
+          titleEl.className = 'font-display text-2xl sm:text-3xl font-bold text-rose-400';
+          descEl.textContent = 'Rex slammed the Neon Mirage briefcase shut: "Don\'t call us, we\'ll call a toaster." Dust off those feathers and demand a rematch!';
+          rewardNote.classList.add('hidden');
+          if (window.setMascotInterviewMood) {
+            window.setMascotInterviewMood('ANNOYED', "We'll get back to you?! Oh, I want a rematch RIGHT NOW.");
+          }
+        }
+      }
+
+      startBtn.addEventListener('click', startGame);
+      rematchBtn.addEventListener('click', startGame);
+      nextBtn.addEventListener('click', loadRound);
+
+      syncRecordUI();
+    })();
+  </script>
+
+  <!-- ==================== DROP-READY PLATFORM EXTENSION & UX ANALYTICS ==================== -->
+  <script>
+    (function () {
+      const METRICS_KEY = 'fest_ux_metrics';
+      let metrics = { tabViews: 0, ctaClicks: 0, formSubmits: 0, byTab: {} };
+      try {
+        const saved = JSON.parse(localStorage.getItem(METRICS_KEY) || '{}');
+        metrics = {
+          tabViews: saved.tabViews || 0,
+          ctaClicks: saved.ctaClicks || 0,
+          formSubmits: saved.formSubmits || 0,
+          byTab: saved.byTab || {}
+        };
+      } catch (e) {}
+
+      function persistAndRender() {
+        try {
+          localStorage.setItem(METRICS_KEY, JSON.stringify(metrics));
+        } catch (e) {}
+        const pill = document.getElementById('ux-telemetry-pill');
+        if (pill) {
+          const dropCount = 3 + window.FestPlatform.extraTabs.length;
+          pill.textContent = `📊 Views: ${metrics.tabViews} • CTAs: ${metrics.ctaClicks} • Drops Active: ${dropCount}`;
+        }
+      }
+
+      window.FestPlatform = {
+        extraTabs: [],
+        trackEvent(type, label) {
+          if (type === 'tabView') {
+            metrics.tabViews++;
+            metrics.byTab[label] = (metrics.byTab[label] || 0) + 1;
+          } else if (type === 'ctaClick') {
+            metrics.ctaClicks++;
+          } else if (type === 'formSubmit') {
+            metrics.formSubmits++;
+          }
+          persistAndRender();
+        },
+        getMetrics() {
+          return JSON.parse(JSON.stringify(metrics));
+        },
+        // Extensible hook so future drops plug straight into nav, main container, and analytics
+        registerDrop({ id, label, icon = '✨', accentClass = 'text-amber-300', sectionHtml = '', onActivate = null }) {
+          if (!id || document.getElementById(`tab-${id}`)) return;
+          const nav = document.getElementById('main-nav');
+          const main = document.querySelector('main');
+          if (nav) {
+            const btn = document.createElement('button');
+            btn.dataset.tab = id;
+            btn.className = `nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent ${accentClass} hover:text-white whitespace-nowrap transition`;
+            btn.textContent = `${icon} ${label}`;
+            btn.onclick = () => window.switchTab(id);
+            nav.appendChild(btn);
+          }
+          if (main && sectionHtml) {
+            const sec = document.createElement('section');
+            sec.id = `tab-${id}`;
+            sec.className = 'hidden space-y-5';
+            sec.innerHTML = sectionHtml;
+            main.appendChild(sec);
+          }
+          this.extraTabs.push({ id, label, onActivate });
+          persistAndRender();
+        }
+      };
+
+      // Track primary CTA clicks and registration conversion
+      document.addEventListener('click', (e) => {
+        const cta = e.target.closest('[data-cta]');
+        if (cta) window.FestPlatform.trackEvent('ctaClick', cta.dataset.cta);
+      });
+      const regForm = document.getElementById('registration-form');
+      if (regForm) {
+        regForm.addEventListener('submit', () => window.FestPlatform.trackEvent('formSubmit', 'registration'));
+      }
+
+      persistAndRender();
+    })();
+  </script>
+
+  <!-- ==================== TIME-MACHINE ERA SWITCHER SCRIPT ==================== -->
+  <script>
+    (function () {
+      const ERA_KEY = 'fest_era';
+      const VALID_ERAS = ['1999', '2010', '2077', 'now'];
+      const eraButtons = document.querySelectorAll('#era-switcher .era-btn');
+
+      function applyEra(era, announce = false) {
+        const chosen = VALID_ERAS.includes(era) ? era : 'now';
+        window.FestEra = chosen;
+
+        document.body.classList.remove('era-1999', 'era-2010', 'era-2077');
+        if (chosen !== 'now') {
+          document.body.classList.add(`era-${chosen}`);
+        }
+
+        eraButtons.forEach(btn => {
+          const active = btn.dataset.era === chosen;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('bg-amber-500', active);
+          btn.classList.toggle('text-gray-950', active);
+          btn.classList.toggle('text-gray-300', !active);
+        });
+
+        try {
+          localStorage.setItem(ERA_KEY, chosen);
+        } catch (e) {}
+
+        if (announce && window.showMascotEraGreeting) {
+          window.showMascotEraGreeting(chosen);
+        }
+      }
+
+      eraButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyEra(btn.dataset.era, true));
+      });
+
+      let savedEra = 'now';
+      try {
+        savedEra = localStorage.getItem(ERA_KEY) || 'now';
+      } catch (e) {}
+      applyEra(savedEra, false);
+    })();
+  </script>
+</body>
+</html>
