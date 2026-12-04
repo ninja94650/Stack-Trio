@@ -707,6 +707,92 @@
     body.era-2077 #tab-interview #iw-patience-bar {
       box-shadow: 0 0 14px rgba(0, 245, 212, 0.7) !important;
     }
+
+    /* ==================== DROP 5: SABOTAGE & RESCUE (REVERSE KEYFRAMES) ==================== */
+    @keyframes sabShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-8px, 3px) rotate(-1.5deg); }
+      35% { transform: translate(9px, -4px) rotate(1.8deg); }
+      55% { transform: translate(-10px, 5px) rotate(-2.2deg); }
+      75% { transform: translate(6px, -3px) rotate(1.5deg); }
+      90% { transform: translate(-4px, 6px) rotate(-3deg); }
+    }
+    @keyframes sabCrack {
+      0% { transform: scale(1) skewX(0deg); filter: none; }
+      30% { transform: scale(0.99) skewX(-3deg); }
+      60% { transform: scale(0.98) skewX(4deg); border-color: #ef4444; }
+      100% { transform: translateY(8px) rotate(-2.5deg) skewX(-2deg); border-color: #ef4444; box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.5); }
+    }
+    @keyframes sabTilt {
+      0% { transform: rotate(0deg) translateY(0); }
+      35% { transform: rotate(2.5deg) translateY(4px); }
+      70% { transform: rotate(-3.5deg) translateY(8px); }
+      100% { transform: rotate(4deg) translateY(14px); }
+    }
+    @keyframes sabFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      45% { transform: translateY(18px) rotate(-4deg); opacity: 0.9; }
+      100% { transform: translateY(65px) rotate(8deg); opacity: 0.55; }
+    }
+
+    /* Destruction phase (~5 seconds) */
+    body.sabotaged header {
+      animation: sabShake 5s ease-in-out forwards;
+    }
+    body.sabotaged #main-nav {
+      animation: sabCrack 5s ease-in-out forwards;
+    }
+    body.sabotaged main {
+      animation: sabTilt 5s ease-in-out forwards;
+    }
+    body.sabotaged footer {
+      animation: sabFall 5s ease-in-out forwards;
+    }
+
+    /* Rescue phase: plays the destruction keyframes in reverse */
+    body.rescuing header {
+      animation: sabShake 1.4s ease-in-out reverse forwards;
+    }
+    body.rescuing #main-nav {
+      animation: sabCrack 1.4s ease-in-out reverse forwards;
+    }
+    body.rescuing main {
+      animation: sabTilt 1.4s ease-in-out reverse forwards;
+    }
+    body.rescuing footer {
+      animation: sabFall 1.4s ease-in-out reverse forwards;
+    }
+
+    /* Trapped Mascot Glass Jar / Cage */
+    .mascot-cage {
+      display: none;
+      position: absolute;
+      inset: -8px;
+      border-radius: 16px;
+      border: 3px solid #ef4444;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 4px,
+        transparent 4px,
+        transparent 14px
+      );
+      box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.55), 0 0 20px rgba(239, 68, 68, 0.55);
+      transform: translateZ(30px);
+      pointer-events: none;
+      z-index: 5;
+    }
+    body.sabotaged .mascot-cage {
+      display: block;
+    }
+
+    /* Rival Takeover Banner (Neon Mirage) */
+    #sabotage-takeover-banner {
+      display: none;
+    }
+    body.sabotaged #sabotage-takeover-banner {
+      display: flex;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
@@ -1295,6 +1381,21 @@
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
   <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none max-w-xs w-full"></div>
 
+  <!-- ==================== RIVAL TAKEOVER BANNER (HIDDEN UNTIL SABOTAGE) ==================== -->
+  <div id="sabotage-takeover-banner" role="alert" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-xl w-[92%] bg-gradient-to-r from-[#2e0249] via-[#570a57] to-[#0f172a] border-2 border-fuchsia-400 rounded-2xl p-4 shadow-2xl shadow-fuchsia-600/40 items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl bg-fuchsia-950 border border-cyan-400 flex items-center justify-center text-3xl shrink-0">🦈</div>
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Neon Mirage Takeover • "Faster sharks, zero feathery distractions!"</div>
+        <p class="text-sm font-bold text-white">Rex the Shark: "Don't worry, we fixed it! Your bot is safely in a jar."</p>
+      </div>
+    </div>
+    <!-- Hidden Rescue Click Spot -->
+    <button id="secret-rescue-spot" type="button" title="Unlock" aria-label="Secret rescue key" class="shrink-0 w-7 h-7 rounded-full bg-fuchsia-900/40 hover:bg-amber-400/30 border border-fuchsia-500/30 text-xs opacity-45 hover:opacity-100 transition flex items-center justify-center">
+      🔑
+    </button>
+  </div>
+
   <!-- ==================== MASCOT WIDGET (SELECTED AVATAR BOT) ==================== -->
   <div id="mascot-widget" aria-live="polite">
     <div id="mascot-bubble"></div>
@@ -1305,6 +1406,7 @@
           <div id="mascot-face-emoji" class="mascot-face-emoji">🦊</div>
           <div id="mascot-mood-overlay" class="mascot-mood-overlay">✨</div>
           <div class="mascot-bowtie">🎀</div>
+          <div class="mascot-cage" aria-hidden="true"></div>
         </div>
       </div>
       <div id="mascot-meta">
@@ -1673,8 +1775,10 @@
     };
 
     // ==================== NAVIGATION & VIEW RENDERING ====================
+    window.FestActiveTab = 'lobby';
     window.switchTab = function(tabName) {
       activeTab = tabName;
+      window.FestActiveTab = tabName;
       const registeredTabs = ['lobby', 'table', 'leaderboard', 'rules', 'interview'];
       if (window.FestPlatform && Array.isArray(window.FestPlatform.extraTabs)) {
         window.FestPlatform.extraTabs.forEach(t => {
@@ -3203,7 +3307,10 @@
       card.addEventListener('pointercancel', endDrag);
 
       function animateMascot() {
-        if (!isDragging) {
+        const atDesk = window.FestActiveTab === 'table' || window.FestActiveTab === 'interview';
+        const isTrapped = document.body.classList.contains('sabotaged');
+
+        if (!isDragging && !atDesk && !isTrapped) {
           const { maxX, maxY } = getBounds();
           posX += velX;
 
@@ -3936,6 +4043,87 @@
         });
         renderReviewsSection();
       }
+    })();
+  </script>
+
+  <!-- ==================== DROP 5: SABOTAGE & RESCUE SEQUENCE ==================== -->
+  <script>
+    (function () {
+      const SABOTAGE_DELAY_MS = 35000; // 35s loading/wait sequence (within 30-60s)
+      const SECRET_WORD = 'FREE';
+      let sabotageActive = false;
+      let rescuedOnce = false;
+      let typedBuffer = '';
+      let pleaInterval = null;
+
+      function triggerSabotage() {
+        if (sabotageActive || rescuedOnce) return;
+        sabotageActive = true;
+        document.body.classList.remove('rescuing');
+        document.body.classList.add('sabotaged');
+
+        if (window.setMascotInterviewMood) {
+          window.setMascotInterviewMood(
+            'PANICKING',
+            "HELP! Rex locked me in a jar! Psst—type 'FREE' or click the tiny 🔑 key on his banner!"
+          );
+        }
+
+        // Repeat subtle plea hint every 7 seconds while trapped
+        clearInterval(pleaInterval);
+        pleaInterval = setInterval(() => {
+          if (!sabotageActive) {
+            clearInterval(pleaInterval);
+            return;
+          }
+          if (window.setMascotInterviewMood) {
+            window.setMascotInterviewMood(
+              'PANICKING',
+              "Still trapped! Type 'FREE' on your keyboard or click the tiny 🔑 key!"
+            );
+          }
+        }, 7000);
+      }
+
+      function triggerRescue() {
+        if (!sabotageActive) return;
+        sabotageActive = false;
+        rescuedOnce = true;
+        clearInterval(pleaInterval);
+
+        // Play destruction keyframes in reverse
+        document.body.classList.remove('sabotaged');
+        document.body.classList.add('rescuing');
+
+        setTimeout(() => {
+          document.body.classList.remove('rescuing');
+          if (window.setMascotInterviewMood) {
+            window.setMascotInterviewMood('HAPPY', "FREEDOM! Everything's back to normal—take that, Rex!");
+          }
+        }, 1450);
+      }
+
+      // Secret Click Spot
+      const secretSpot = document.getElementById('secret-rescue-spot');
+      if (secretSpot) {
+        secretSpot.addEventListener('click', triggerRescue);
+      }
+
+      // Secret Word Listener ("FREE")
+      document.addEventListener('keydown', (e) => {
+        if (!sabotageActive) return;
+        if (e.key && e.key.length === 1) {
+          typedBuffer = (typedBuffer + e.key.toUpperCase()).slice(-SECRET_WORD.length);
+          if (typedBuffer === SECRET_WORD) {
+            triggerRescue();
+          }
+        }
+      });
+
+      // Start the 35-second sequence after page load
+      window.addEventListener('load', () => {
+        setTimeout(triggerSabotage, SABOTAGE_DELAY_MS);
+      });
     })();
   </script>
 </body>
