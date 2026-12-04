@@ -912,26 +912,62 @@
 
     <!-- ==================== TAB 1: LOBBY & LIVE TABLES ==================== -->
     <section id="tab-lobby" class="space-y-6">
-      <!-- Conversion-Focused Hero Banner (Narrow Measure & Clear Visual Hierarchy) -->
-      <div class="surface-card bg-gradient-to-br from-gray-900 via-[#0d1726] to-[#0a2319] border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-xl">
-        <div class="max-w-2xl space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold uppercase tracking-wider">
-            ✨ Annual Fest Lounge • Zero Real Money
+      <!-- First-Page Marquee Hero + Top of the Board Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- Marquee-Bulb Hero Banner -->
+        <div class="lg:col-span-2 surface-card relative overflow-hidden bg-gradient-to-br from-[#120b24] via-[#0d1726] to-[#0a2319] border-2 border-amber-400/50 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-amber-500/10 flex flex-col justify-between">
+          <!-- Marquee Bulb Strip Top -->
+          <div class="flex items-center justify-between gap-2 pb-4 opacity-85" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fbbf24] animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 shadow-[0_0_8px_#e879f9]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fbbf24] animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fbbf24] animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 shadow-[0_0_8px_#e879f9]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fbbf24] animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fbbf24] animate-pulse"></span>
           </div>
-          <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-            Claim 1,000 Free Chips &amp; Rule the <span class="gold-gradient">Live Campus Tables</span>
-          </h1>
-          <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
-            Pick a seat at Blackjack 21, 7 Up / 7 Down Dice, Fest Roulette, or Hi-Lo Streak—or challenge rival Neon Mirage in Hire or Fire.
-          </p>
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button type="button" data-cta="hero-tables" onclick="document.getElementById('tables-grid').scrollIntoView({ behavior: 'smooth', block: 'start' })" class="btn-primary px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-400 text-gray-950 font-display font-bold text-sm shadow-lg shadow-amber-500/20">
-              Browse Open Tables →
-            </button>
-            <button type="button" data-cta="hero-interview" onclick="switchTab('interview')" class="btn-secondary px-5 py-3 rounded-xl bg-gray-900/90 hover:bg-gray-800 border border-fuchsia-500/40 text-fuchsia-300 font-display font-semibold text-sm">
-              💼 Play Hire or Fire
-            </button>
+
+          <div class="max-w-2xl space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-mono font-bold uppercase tracking-widest">
+              COLLEGE FEST · CASINO NIGHT · ZERO REAL MONEY
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+              Fest Casino Night — <span class="gold-gradient">Play Chips Only</span>
+            </h1>
+            <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+              Step up to Blackjack 21, 7 Up / 7 Down Dice, Fest Roulette, or Hi-Lo Streak with 1,000 complimentary Fest Chips—and defend the floor in Hire or Fire.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" data-cta="hero-claim" onclick="openRegistrationModal(true)" class="btn-primary px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-400 text-gray-950 font-display font-bold text-sm shadow-lg shadow-amber-500/25">
+                Claim 1,000 free chips →
+              </button>
+              <button type="button" data-cta="hero-tables" onclick="document.getElementById('tables-grid').scrollIntoView({ behavior: 'smooth', block: 'start' })" class="btn-secondary px-5 py-3 rounded-xl bg-gray-900/90 hover:bg-gray-800 border border-cyan-500/40 text-cyan-300 font-display font-semibold text-sm">
+                Pick a table
+              </button>
+              <button type="button" data-cta="hero-leaderboard" onclick="switchTab('leaderboard')" class="btn-secondary px-5 py-3 rounded-xl bg-gray-900/90 hover:bg-gray-800 border border-gray-700 text-gray-200 font-display font-semibold text-sm">
+                The leaderboard
+              </button>
+            </div>
           </div>
+        </div>
+
+        <!-- Top of the Board Preview -->
+        <div class="surface-card bg-gray-900/95 border border-amber-500/30 rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-xl">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">Live Standings</div>
+              <h2 class="font-display text-lg font-bold text-white">Top of the Board</h2>
+            </div>
+            <span class="text-2xl">🏆</span>
+          </div>
+          <div id="lobby-top-board" class="space-y-2.5 flex-1 flex flex-col justify-center">
+            <div class="text-xs text-gray-400 italic">Loading top players...</div>
+          </div>
+          <button type="button" onclick="switchTab('leaderboard')" class="btn-secondary w-full py-2.5 rounded-xl bg-gray-950 hover:bg-gray-800 border border-gray-700 text-amber-300 text-xs font-bold">
+            View Full Leaderboard →
+          </button>
         </div>
       </div>
 
@@ -1991,6 +2027,22 @@
       if (statPlayers) statPlayers.textContent = allPlayers.length.toLocaleString();
       if (statChips) statChips.textContent = totalChips.toLocaleString();
       if (statRounds) statRounds.textContent = totalRounds.toLocaleString();
+
+      const topBoardEl = document.getElementById('lobby-top-board');
+      if (topBoardEl) {
+        const top3 = allPlayers.slice().sort((a, b) => (b.chips || 0) - (a.chips || 0)).slice(0, 3);
+        const medals = ['🥇', '🥈', '🥉'];
+        topBoardEl.innerHTML = top3.length ? top3.map((p, i) => `
+          <div class="flex items-center justify-between gap-2 bg-gray-950/75 border border-gray-800 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base">${medals[i] || '🏅'}</span>
+              <span class="text-base">${p.avatar}</span>
+              <span class="text-xs font-bold text-white truncate">${p.name}</span>
+            </div>
+            <span class="font-display font-bold text-xs text-amber-300 shrink-0">${(p.chips || 0).toLocaleString()}</span>
+          </div>
+        `).join('') : '<div class="text-xs text-gray-400 italic">No players yet — claim 1,000 chips to lead!</div>';
+      }
 
       let openCount = 0;
       const grid = document.getElementById('tables-grid');
