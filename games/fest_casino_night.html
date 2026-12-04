@@ -3770,5 +3770,145 @@
       applyEra(savedEra, false);
     })();
   </script>
+
+  <!-- ==================== DROP 4: USER FEEDBACK & REVIEWS ==================== -->
+  <script>
+    (function () {
+      const feedbackData = `
+        III;1796235900;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLW93bC8xMjA=;Used it at 2 AM. It judged me silently. Still useful.
+        IV;1795870800;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLW1vbS8xMjA=;My mom found this site. Now she uses it more than me.
+        V;1796262600;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLWJvc3MvMTIw;Found what I needed faster than my excuses.
+        II;1795967100;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLXNwaW4vMTIw;.won sdneirf tseb era I dna rennips gnidaol ehT
+        V;1796112600;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLWVuZW15LzEyMA==;
+      `;
+
+      const ROMAN_MAP = { I: 1, II: 2, III: 3, IV: 4, V: 5 };
+
+      function decodeBase64(b64) {
+        return atob(b64.trim());
+      }
+
+      function reverseString(str) {
+        return str.split('').reverse().join('');
+      }
+
+      function formatIST(utcSeconds) {
+        const date = new Date(Number(utcSeconds) * 1000);
+        return date.toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        }) + ' IST';
+      }
+
+      function getMood(score) {
+        if (score >= 4) return { mood: 'HAPPY', emoji: '😊', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' };
+        if (score >= 3) return { mood: 'NEUTRAL', emoji: '😐', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40' };
+        return { mood: 'SAD', emoji: '😢', badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40' };
+      }
+
+      function parseFeedback() {
+        return feedbackData
+          .trim()
+          .split('\n')
+          .map(line => line.trim())
+          .filter(Boolean)
+          .map((line, idx) => {
+            const parts = line.split(';');
+            const roman = (parts[0] || '').trim();
+            const timestamp = Number((parts[1] || '0').trim());
+            const photo = decodeBase64(parts[2] || '');
+            let comment = (parts.slice(3).join(';') || '').trim();
+
+            // Row 4 is reversed character-for-character (.won ... ehT)
+            if (comment.startsWith('.') && comment.endsWith('ehT')) {
+              comment = reverseString(comment);
+            }
+
+            const rating = ROMAN_MAP[roman] || 0;
+            return {
+              id: idx + 1,
+              roman,
+              rating,
+              timestamp,
+              dateIST: formatIST(timestamp),
+              photo,
+              comment
+            };
+          })
+          .sort((a, b) => b.timestamp - a.timestamp);
+      }
+
+      function renderReviewsSection() {
+        const avgEl = document.getElementById('reviews-average-header');
+        const listEl = document.getElementById('reviews-feedback-grid');
+        if (!avgEl || !listEl) return;
+
+        const items = parseFeedback();
+        const avg = (items.reduce((sum, item) => sum + item.rating, 0) / items.length).toFixed(1);
+        const overall = getMood(Number(avg));
+        const rounded = Math.round(Number(avg));
+
+        avgEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Player Feedback &amp; Reviews</h2>
+              <p class="text-sm text-gray-400 mt-1">Decoded Roman-numeral ratings, IST timestamps, and verified player snapshots.</p>
+            </div>
+            <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-gray-950/80 border border-amber-500/35">
+              <span class="text-amber-400 text-lg tracking-wider">${'★'.repeat(rounded)}${'☆'.repeat(5 - rounded)}</span>
+              <span class="font-display font-bold text-lg text-white">${avg} / 5</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${overall.badgeClass}">${overall.emoji} ${overall.mood}</span>
+            </div>
+          </div>
+        `;
+
+        listEl.innerHTML = items.map(item => {
+          const itemMood = getMood(item.rating);
+          const commentHtml = item.comment
+            ? `<p class="text-sm text-gray-200 leading-relaxed">${item.comment}</p>`
+            : `<p class="text-sm text-gray-500 italic">(No written comment — ${item.roman} / 5 rating)</p>`;
+
+          return `
+            <article class="surface-card bg-gray-900/95 border border-gray-800 rounded-2xl p-5 flex items-start gap-4 shadow-lg">
+              <img src="${item.photo}" alt="Reviewer avatar ${item.id}" width="60" height="60" loading="lazy" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-amber-400/50 shrink-0" />
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-amber-400 text-sm tracking-wider">${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)}</span>
+                    <span class="text-xs font-bold text-gray-400">(${item.roman})</span>
+                  </div>
+                  <span class="text-xs text-gray-400">${item.dateIST}</span>
+                </div>
+                ${commentHtml}
+                <div class="pt-1">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${itemMood.badgeClass}">
+                    ${itemMood.emoji} ${itemMood.mood}
+                  </span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      if (window.FestPlatform) {
+        window.FestPlatform.registerDrop({
+          id: 'reviews',
+          label: 'Reviews',
+          icon: '⭐',
+          accentClass: 'text-amber-300',
+          sectionHtml: `
+            <div class="space-y-5">
+              <div id="reviews-average-header" class="surface-card bg-gray-900/90 border border-gray-800 rounded-3xl p-5 sm:p-6"></div>
+              <div id="reviews-feedback-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+          `,
+          onActivate: renderReviewsSection
+        });
+        renderReviewsSection();
+      }
+    })();
+  </script>
 </body>
 </html>
