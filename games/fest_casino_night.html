@@ -286,8 +286,12 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      cursor: pointer;
+      cursor: grab;
+      touch-action: none;
       user-select: none;
+    }
+    #mascot-card.dragging {
+      cursor: grabbing;
     }
     .mascot-3d-scene {
       width: 78px;
@@ -304,83 +308,36 @@
       background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 65%, #0f172a 100%);
       border: 2.5px solid #f59e0b;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 2px 8px rgba(255, 255, 255, 0.15);
-    }
-    /* Owl Ear Tufts */
-    .mascot-ear {
-      position: absolute;
-      top: -6px;
-      width: 18px;
-      height: 18px;
-      background: #334155;
-      border: 2px solid #f59e0b;
-      transform: translateZ(-4px) rotate(45deg);
-      border-radius: 4px 0 0 0;
-    }
-    .mascot-ear.left { left: 6px; }
-    .mascot-ear.right { right: 6px; transform: translateZ(-4px) rotate(45deg) scaleX(-1); }
-
-    /* 3D Eyes */
-    .mascot-eyes {
-      position: absolute;
-      top: 22px;
-      left: 0;
-      right: 0;
       display: flex;
+      align-items: center;
       justify-content: center;
-      gap: 10px;
-      transform: translateZ(14px);
     }
-    .mascot-eye {
-      width: 20px;
-      height: 20px;
-      background: #fef3c7;
-      border-radius: 50%;
-      border: 2px solid #0f172a;
-      position: relative;
-      overflow: hidden;
-      transition: all 0.3s ease;
+    /* Selected Avatar Face in 3D */
+    .mascot-face-emoji {
+      font-size: 40px;
+      line-height: 1;
+      transform: translateZ(18px);
+      transition: transform 0.35s ease, filter 0.35s ease;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+      pointer-events: none;
     }
-    .mascot-pupil {
-      width: 9px;
-      height: 9px;
-      background: #090d16;
-      border-radius: 50%;
+    .mascot-mood-overlay {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      transition: all 0.3s ease;
-    }
-    .mascot-pupil::after {
-      content: '';
-      width: 3px;
-      height: 3px;
-      background: #fff;
-      border-radius: 50%;
-      position: absolute;
-      top: 1px;
-      left: 2px;
-    }
-    /* 3D Beak */
-    .mascot-beak {
-      position: absolute;
-      top: 43px;
-      left: 50%;
-      transform: translateX(-50%) translateZ(20px);
-      width: 0;
-      height: 0;
-      border-left: 7px solid transparent;
-      border-right: 7px solid transparent;
-      border-top: 11px solid #f59e0b;
-      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+      top: 4px;
+      right: 2px;
+      transform: translateZ(24px);
+      font-size: 16px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
     }
     /* 3D Bowtie */
     .mascot-bowtie {
       position: absolute;
-      bottom: -4px;
+      bottom: -5px;
       left: 50%;
-      transform: translateX(-50%) translateZ(16px);
-      font-size: 16px;
+      transform: translateX(-50%) translateZ(20px);
+      font-size: 15px;
       line-height: 1;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
     }
@@ -392,30 +349,26 @@
     }
     .mascot-3d-head[data-mood="BORED"] {
       transform: rotateY(22deg) rotateX(-16deg) rotateZ(-6deg);
-      filter: saturate(0.7);
+      filter: saturate(0.65);
     }
-    .mascot-3d-head[data-mood="BORED"] .mascot-eye {
-      height: 8px;
-      margin-top: 6px;
-      border-radius: 4px;
+    .mascot-3d-head[data-mood="BORED"] .mascot-face-emoji {
+      transform: translateZ(10px) scale(0.92) rotate(-8deg);
     }
     .mascot-3d-head[data-mood="MISSED YOU"] {
       transform: rotateY(0deg) rotateX(10deg) scale(1.08);
       border-color: #ec4899;
       box-shadow: 0 10px 26px rgba(236, 72, 153, 0.45);
     }
-    .mascot-3d-head[data-mood="MISSED YOU"] .mascot-pupil {
-      width: 12px;
-      height: 12px;
+    .mascot-3d-head[data-mood="MISSED YOU"] .mascot-face-emoji {
+      transform: translateZ(24px) scale(1.1);
     }
     .mascot-3d-head[data-mood="ANNOYED"] {
       transform: rotateY(-20deg) rotateX(-8deg);
       border-color: #ef4444;
       box-shadow: 0 10px 24px rgba(239, 68, 68, 0.45);
     }
-    .mascot-3d-head[data-mood="ANNOYED"] .mascot-eye {
-      border-radius: 50% 50% 35% 35%;
-      background: #fee2e2;
+    .mascot-3d-head[data-mood="ANNOYED"] .mascot-face-emoji {
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.7));
     }
 
     /* Mood Change Transition Animation */
@@ -1169,7 +1122,7 @@
           <div id="iw-confidence-box" class="bg-gray-950/75 border border-amber-500/35 rounded-2xl p-4 space-y-2">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="text-xl">🦉</span>
+                <span id="iw-candidate-icon" class="text-xl">🦊</span>
                 <span class="font-display font-bold text-sm text-amber-300">Chips Confidence</span>
                 <span id="iw-candidate-mood" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300">CONFIDENT</span>
               </div>
@@ -1199,7 +1152,7 @@
         <!-- Start Screen -->
         <div id="iw-start-screen" class="bg-gray-950/60 border border-fuchsia-500/25 rounded-2xl p-8 text-center space-y-4">
           <div class="flex items-center justify-center gap-6 text-5xl">
-            <span>🦉</span>
+            <span id="iw-start-candidate-icon">🦊</span>
             <span class="text-xl font-display font-bold text-cyan-400">VS</span>
             <span>🦈</span>
           </div>
@@ -1342,25 +1295,20 @@
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
   <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none max-w-xs w-full"></div>
 
-  <!-- ==================== MASCOT WIDGET (CHIPS THE PIT BOSS OWL) ==================== -->
+  <!-- ==================== MASCOT WIDGET (SELECTED AVATAR BOT) ==================== -->
   <div id="mascot-widget" aria-live="polite">
     <div id="mascot-bubble"></div>
-    <div id="mascot-card" title="Chips the Pit Boss Owl">
+    <div id="mascot-card" title="Drag me anywhere on screen!">
       <div class="mascot-3d-scene">
         <div id="mascot-head" class="mascot-3d-head" data-mood="HAPPY">
           <div class="mascot-ceo-crown">👑</div>
-          <div class="mascot-ear left"></div>
-          <div class="mascot-ear right"></div>
-          <div class="mascot-eyes">
-            <div class="mascot-eye"><div class="mascot-pupil"></div></div>
-            <div class="mascot-eye"><div class="mascot-pupil"></div></div>
-          </div>
-          <div class="mascot-beak"></div>
+          <div id="mascot-face-emoji" class="mascot-face-emoji">🦊</div>
+          <div id="mascot-mood-overlay" class="mascot-mood-overlay">✨</div>
           <div class="mascot-bowtie">🎀</div>
         </div>
       </div>
       <div id="mascot-meta">
-        <span id="mascot-name">Chips the Owl</span>
+        <span id="mascot-name">Chips Bot</span>
         <span id="mascot-mood-badge">HAPPY</span>
       </div>
     </div>
@@ -1675,6 +1623,7 @@
     window.selectAvatar = function(av) {
       selectedAvatar = av;
       renderAvatarPicker();
+      if (window.setMascotAvatar) window.setMascotAvatar(av);
     };
 
     window.openRegistrationModal = function(canClose = false) {
@@ -1716,6 +1665,7 @@
       };
 
       savePlayerToStore(newPlayer);
+      if (window.setMascotAvatar) window.setMascotAvatar(newPlayer.avatar);
       closeRegistrationModal();
       document.getElementById('header-player-bar').classList.remove('hidden');
       showToast(`Welcome ${newPlayer.avatar} ${newPlayer.name}! 1,000 Fest Chips credited.`, 'gold');
@@ -1772,6 +1722,7 @@
       document.getElementById('header-player-bar').classList.remove('hidden');
       document.getElementById('header-chip-balance').textContent = me.chips.toLocaleString();
       document.getElementById('header-avatar').textContent = me.avatar;
+      if (window.setMascotAvatar) window.setMascotAvatar(me.avatar);
       document.getElementById('header-name').textContent = me.name;
       document.getElementById('header-dept').textContent = me.dept;
 
@@ -2994,6 +2945,17 @@
           moodBadge.style.background = style.bg;
           moodBadge.style.color = style.color;
 
+          const moodOverlays = {
+            'HAPPY': '✨',
+            'BORED': '💤',
+            'MISSED YOU': '💖',
+            'ANNOYED': '💢',
+            'NERVOUS': '😰',
+            'PANICKING': '😱'
+          };
+          const overlayEl = document.getElementById('mascot-mood-overlay');
+          if (overlayEl) overlayEl.textContent = moodOverlays[newMood] || '✨';
+
           // Trigger 3D spin + bounce animation
           head.classList.remove('mascot-mood-anim');
           void head.offsetWidth;
@@ -3032,9 +2994,15 @@
         }
       });
 
+      let suppressNextClick = false;
+
       // Action 1: Clicks on buttons or links
       document.addEventListener('click', (e) => {
         if (e.target.closest('#mascot-widget')) {
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+          }
           showComment("Hey, that tickles! Watch the feathers.", true);
           return;
         }
@@ -3111,6 +3079,22 @@
         });
       }
 
+      // Expose selected avatar face hook
+      window.setMascotAvatar = function(av) {
+        if (!av) return;
+        const faceEl = document.getElementById('mascot-face-emoji');
+        if (faceEl) faceEl.textContent = av;
+        const iwIcon = document.getElementById('iw-candidate-icon');
+        if (iwIcon) iwIcon.textContent = av;
+        const iwStartIcon = document.getElementById('iw-start-candidate-icon');
+        if (iwStartIcon) iwStartIcon.textContent = av;
+        try { localStorage.setItem('fest_selected_avatar', av); } catch (e) {}
+      };
+      try {
+        const savedAv = localStorage.getItem('fest_selected_avatar');
+        if (savedAv) window.setMascotAvatar(savedAv);
+      } catch (e) {}
+
       // Expose helper hooks for Drop 3 (Interview Showdown & CEO Reward)
       window.setMascotInterviewMood = function(mood, comment) {
         setMood(mood, comment, !!comment);
@@ -3119,7 +3103,7 @@
         head.classList.toggle('ceo-unlocked', !!unlocked);
         const nameEl = document.getElementById('mascot-name');
         if (nameEl) {
-          nameEl.textContent = unlocked ? '👑 CEO Chips' : 'Chips the Owl';
+          nameEl.textContent = unlocked ? '👑 CEO Chips' : 'Chips Bot';
         }
       };
 
@@ -3140,58 +3124,102 @@
         showComment(greetings[era] || greetings.now, true);
       };
 
-      // ==================== CONTINUOUS FLOATING & VIEWPORT REBOUND LOOP ====================
+      // ==================== HORIZONTAL LEFT <-> RIGHT PATROL & FULL-SCREEN DRAG ====================
       const widget = document.getElementById('mascot-widget');
+      const card = document.getElementById('mascot-card');
       const margin = 14;
-      let posX = Math.max(margin, window.innerWidth - 130);
-      let posY = Math.max(margin, window.innerHeight - 150);
-      let velX = -1.15;
-      let velY = -0.85;
+      let posX = margin;
+      let posY = Math.max(margin, window.innerHeight - 135);
+      let velX = 1.45; // Moves left -> right first, then bounces right -> left
+      let isDragging = false;
+      let didDrag = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
 
-      function clampMascotToViewport() {
+      function getBounds() {
         const rect = widget.getBoundingClientRect();
         const w = rect.width || 96;
         const h = rect.height || 118;
-        const maxX = Math.max(margin, window.innerWidth - w - margin);
-        const maxY = Math.max(margin, window.innerHeight - h - margin);
-        if (posX < margin) posX = margin;
-        if (posX > maxX) posX = maxX;
-        if (posY < margin) posY = margin;
-        if (posY > maxY) posY = maxY;
+        return {
+          maxX: Math.max(margin, window.innerWidth - w - margin),
+          maxY: Math.max(margin, window.innerHeight - h - margin)
+        };
+      }
+
+      function applyWidgetTransform() {
         widget.classList.toggle('bubble-right', posX < window.innerWidth / 2);
         widget.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
       }
 
+      function clampMascotToViewport() {
+        const { maxX, maxY } = getBounds();
+        if (posX < margin) posX = margin;
+        if (posX > maxX) posX = maxX;
+        if (posY < margin) posY = margin;
+        if (posY > maxY) posY = maxY;
+        applyWidgetTransform();
+      }
+
       window.addEventListener('resize', clampMascotToViewport, { passive: true });
 
+      // Drag anywhere across the viewport (mouse + touch via Pointer Events)
+      card.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        isDragging = true;
+        didDrag = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragOffsetX = e.clientX - posX;
+        dragOffsetY = e.clientY - posY;
+        card.classList.add('dragging');
+        if (card.setPointerCapture) card.setPointerCapture(e.pointerId);
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+          didDrag = true;
+        }
+        const { maxX, maxY } = getBounds();
+        posX = Math.max(margin, Math.min(maxX, e.clientX - dragOffsetX));
+        posY = Math.max(margin, Math.min(maxY, e.clientY - dragOffsetY));
+        applyWidgetTransform();
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+        if (didDrag) {
+          suppressNextClick = true;
+        }
+        if (card.releasePointerCapture && e.pointerId !== undefined) {
+          try { card.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+
       function animateMascot() {
-        const rect = widget.getBoundingClientRect();
-        const w = rect.width || 96;
-        const h = rect.height || 118;
-        const maxX = Math.max(margin, window.innerWidth - w - margin);
-        const maxY = Math.max(margin, window.innerHeight - h - margin);
+        if (!isDragging) {
+          const { maxX, maxY } = getBounds();
+          posX += velX;
 
-        posX += velX;
-        posY += velY;
+          // Strictly left -> right, bounce, then right -> left
+          if (posX <= margin) {
+            posX = margin;
+            velX = Math.abs(velX);
+          } else if (posX >= maxX) {
+            posX = maxX;
+            velX = -Math.abs(velX);
+          }
 
-        if (posX <= margin) {
-          posX = margin;
-          velX = Math.abs(velX);
-        } else if (posX >= maxX) {
-          posX = maxX;
-          velX = -Math.abs(velX);
+          if (posY < margin) posY = margin;
+          if (posY > maxY) posY = maxY;
+          applyWidgetTransform();
         }
-
-        if (posY <= margin) {
-          posY = margin;
-          velY = Math.abs(velY);
-        } else if (posY >= maxY) {
-          posY = maxY;
-          velY = -Math.abs(velY);
-        }
-
-        widget.classList.toggle('bubble-right', posX < window.innerWidth / 2);
-        widget.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
         requestAnimationFrame(animateMascot);
       }
 
