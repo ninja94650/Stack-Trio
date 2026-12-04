@@ -379,6 +379,20 @@
       transform: translateZ(22px) rotate(-6deg);
       filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.6));
     }
+    .mascot-3d-head[data-mood="SCARED"] {
+      border-color: #f43f5e;
+      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.6);
+      animation: mascotPanicShake 0.24s linear infinite;
+    }
+    .mascot-3d-head[data-mood="NEUTRAL"] {
+      transform: rotateY(4deg) rotateX(0deg);
+      border-color: #f59e0b;
+    }
+    .mascot-3d-head[data-mood="SAD"] {
+      transform: rotateY(12deg) rotateX(-18deg) translateY(3px);
+      border-color: #3b82f6;
+      filter: saturate(0.6);
+    }
 
     /* Mood Change Transition Animation */
     @keyframes moodSpinBounce {
@@ -2990,6 +3004,9 @@
         'ANNOYED': { bg: '#7f1d1d', color: '#fecaca' },
         'NERVOUS': { bg: '#854d0e', color: '#fef08a' },
         'PANICKING': { bg: '#881337', color: '#fecdd3' },
+        'SCARED': { bg: '#9f1239', color: '#ffe4e6' },
+        'NEUTRAL': { bg: '#92400e', color: '#fde68a' },
+        'SAD': { bg: '#1e3a8a', color: '#bfdbfe' },
         'SMUG': { bg: '#581c87', color: '#e9d5ff' }
       };
 
@@ -3228,6 +3245,9 @@
             'ANNOYED': '💢',
             'NERVOUS': '😰',
             'PANICKING': '😱',
+            'SCARED': '😨',
+            'NEUTRAL': '😐',
+            'SAD': '😢',
             'SMUG': '😏'
           };
           const overlayEl = document.getElementById('mascot-mood-overlay');
@@ -4090,7 +4110,7 @@
         IV;1795870800;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLW1vbS8xMjA=;My mom found this site. Now she uses it more than me.
         V;1796262600;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLWJvc3MvMTIw;Found what I needed faster than my excuses.
         II;1795967100;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLXNwaW4vMTIw;.won sdneirf tseb era I dna rennips gnidaol ehT
-        V;1796112600;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLWVuZW15LzEyMA==;
+        V;1796112600;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLWVuZW15LzEyMA==;Recommended it to my enemies. Now they're productive.
       `;
 
       const ROMAN_MAP = { I: 1, II: 2, III: 3, IV: 4, V: 5 };
@@ -4150,32 +4170,48 @@
           .sort((a, b) => b.timestamp - a.timestamp);
       }
 
-      function renderReviewsSection() {
+      function renderReviewsSection(syncMascotMood = false) {
         const avgEl = document.getElementById('reviews-average-header');
         const listEl = document.getElementById('reviews-feedback-grid');
         if (!avgEl || !listEl) return;
 
         const items = parseFeedback();
-        const avg = (items.reduce((sum, item) => sum + item.rating, 0) / items.length).toFixed(1);
-        const overall = getMood(Number(avg));
-        const rounded = Math.round(Number(avg));
+        const avgNum = items.reduce((sum, item) => sum + item.rating, 0) / items.length;
+        const avg = avgNum.toFixed(1);
+        const overall = getMood(avgNum);
+        const rounded = Math.round(avgNum);
+        const pct = Math.round((avgNum / 5) * 100);
 
         avgEl.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Player Feedback &amp; Reviews</h2>
-              <p class="text-sm text-gray-400 mt-1">Decoded Roman-numeral ratings, IST timestamps, and verified player snapshots.</p>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">The Feedback Ledger</h2>
+              <p class="text-sm text-gray-400 mt-1">Decoded Roman-numeral ratings, IST timestamps, and mascot reactions.</p>
             </div>
-            <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-gray-950/80 border border-amber-500/35">
-              <span class="text-amber-400 text-lg tracking-wider">${'★'.repeat(rounded)}${'☆'.repeat(5 - rounded)}</span>
-              <span class="font-display font-bold text-lg text-white">${avg} / 5</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${overall.badgeClass}">${overall.emoji} ${overall.mood}</span>
+            <div class="space-y-1.5 px-4 py-3 rounded-2xl bg-gray-950/80 border border-amber-500/35 min-w-[230px]">
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-amber-400 text-base tracking-wider">${'★'.repeat(rounded)}${'☆'.repeat(5 - rounded)}</span>
+                <span class="font-display font-bold text-base text-white">${avg} / 5</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${overall.badgeClass}">${overall.emoji} ${overall.mood}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-gray-800 overflow-hidden" role="progressbar" aria-valuenow="${avg}" aria-valuemin="0" aria-valuemax="5">
+                <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width: ${pct}%"></div>
+              </div>
             </div>
           </div>
         `;
 
+        const reactionLines = {
+          5: "Mascot: 5 stars! Frame this review on the VIP felt!",
+          4: "Mascot: Solid 4 stars—even your mom approves!",
+          3: "Mascot: 3 stars at 2 AM? Respect the midnight grind.",
+          2: "Mascot: Ouch, 2 stars—we'll grease the loading spinner!",
+          1: "Mascot: 1 star?! Who let Rex leave a review?"
+        };
+
         listEl.innerHTML = items.map(item => {
           const itemMood = getMood(item.rating);
+          const mascotReact = reactionLines[item.rating] || `Mascot: ${itemMood.mood}!`;
           const commentHtml = item.comment
             ? `<p class="text-sm text-gray-200 leading-relaxed">${item.comment}</p>`
             : `<p class="text-sm text-gray-500 italic">(No written comment — ${item.roman} / 5 rating)</p>`;
@@ -4192,15 +4228,25 @@
                   <span class="text-xs text-gray-400">${item.dateIST}</span>
                 </div>
                 ${commentHtml}
-                <div class="pt-1">
+                <div class="pt-1 flex flex-wrap items-center gap-2">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${itemMood.badgeClass}">
                     ${itemMood.emoji} ${itemMood.mood}
                   </span>
+                  <span class="text-xs text-amber-300/90 font-medium">${mascotReact}</span>
                 </div>
               </div>
             </article>
           `;
         }).join('');
+
+        if (syncMascotMood && window.setMascotInterviewMood) {
+          const moodMsg = overall.mood === 'HAPPY'
+            ? `Averaging ${avg}/5 stars—I'm beaming!`
+            : overall.mood === 'NEUTRAL'
+              ? `Reading the Feedback Ledger: ${avg}/5 average—feeling NEUTRAL!`
+              : `Oof, ${avg}/5 average… time to win players back.`;
+          window.setMascotInterviewMood(overall.mood, moodMsg);
+        }
       }
 
       if (window.FestPlatform) {
@@ -4215,9 +4261,9 @@
               <div id="reviews-feedback-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
           `,
-          onActivate: renderReviewsSection
+          onActivate: () => renderReviewsSection(true)
         });
-        renderReviewsSection();
+        renderReviewsSection(false);
       }
     })();
   </script>
@@ -4240,7 +4286,7 @@
 
         if (window.setMascotInterviewMood) {
           window.setMascotInterviewMood(
-            'PANICKING',
+            'SCARED',
             "HELP! Rex locked me in a jar! Psst—type 'FREE' or click the tiny 🔑 key on his banner!"
           );
         }
@@ -4254,7 +4300,7 @@
           }
           if (window.setMascotInterviewMood) {
             window.setMascotInterviewMood(
-              'PANICKING',
+              'SCARED',
               "Still trapped! Type 'FREE' on your keyboard or click the tiny 🔑 key!"
             );
           }
@@ -4317,24 +4363,24 @@
 
       const RIDDLES = [
         {
-          question: "I have hands but no arms, and someone lost me near the Blackjack table. What am I?",
-          hint: "Hint: You wear it on your wrist to tell the time.",
-          answers: ['watch', 'wristwatch', 'pocket watch']
+          question: "You get 1,000 of me for free when you join Fest Casino Night, and you can't spend me at a coffee shop. What am I?",
+          hint: "Hint: Round play tokens you stack on the felt (starts with C).",
+          answers: ['chips', 'chip', 'fest chips', 'play chips']
         },
         {
-          question: "I have 52 faces, no mouth, and I'm dealt on emerald felt to hit 21. What am I?",
+          question: "I have 52 faces, no mouth, and I'm dealt on emerald felt in Blackjack 21 and Hi-Lo Streak. What am I?",
           hint: "Hint: Aces, Kings, Queens, and Jacks live inside me.",
           answers: ['cards', 'card', 'deck', 'deck of cards', 'playing cards']
         },
         {
-          question: "I spin 0 to 36 in red, black, and green, and I never get dizzy. What am I?",
-          hint: "Hint: It's Table 3's spinning casino game.",
+          question: "I spin numbers 0 to 36 in red, black, and green at Table 3, and I never get dizzy. What am I?",
+          hint: "Hint: It's Table 3's spinning casino wheel.",
           answers: ['roulette', 'roulette wheel', 'wheel']
         },
         {
-          question: "You get 1,000 of me for free when you enter Fest Casino Night, and you can't spend me at a coffee shop. What am I?",
-          hint: "Hint: Round tokens you stack on the felt (starts with C).",
-          answers: ['chips', 'chip', 'fest chips', 'play chips']
+          question: "We roll in pairs at Table 2 where Under 7, Exact 7, and Over 7 decide the payout. What are we?",
+          hint: "Hint: Two 6-sided cubes with pips.",
+          answers: ['dice', 'die', 'two dice']
         }
       ];
 
