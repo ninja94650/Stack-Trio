@@ -1378,6 +1378,43 @@
     </div>
   </div>
 
+  <!-- ==================== DROP 6: WEBSITE BOUNCER MASCOT GATE ==================== -->
+  <div id="bouncer-gate-modal" role="dialog" aria-modal="true" aria-labelledby="bouncer-title" class="fixed inset-0 z-[55] bg-[#060912]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-gray-900 border-2 border-amber-500/50 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl shadow-amber-500/15 space-y-5 relative">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center text-2xl shrink-0">🕶️</div>
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">VIP Door Check • Fest Casino Night</span>
+          <h2 id="bouncer-title" class="font-display text-xl font-bold text-white">Bouncer Mascot Gate</h2>
+        </div>
+      </div>
+
+      <p class="text-sm text-gray-300 leading-relaxed">
+        Hey there, challenger! Before I lift the velvet rope, answer this riddle to prove you belong on the floor:
+      </p>
+
+      <div class="bg-gray-950/90 border border-amber-500/30 rounded-2xl p-4">
+        <p id="bouncer-riddle-text" class="text-sm sm:text-base font-semibold text-amber-200 leading-snug"></p>
+      </div>
+
+      <div id="bouncer-feedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border"></div>
+
+      <form id="bouncer-form" class="space-y-3">
+        <div>
+          <label for="bouncer-answer" class="block text-xs font-semibold text-gray-300 mb-1.5">Your Answer</label>
+          <input id="bouncer-answer" type="text" required autocomplete="off" placeholder="Type your answer..." class="w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-amber-400 transition" />
+        </div>
+        <div class="flex items-center justify-between text-xs text-gray-400">
+          <span id="bouncer-attempts-text">Wrong attempts: 0 / 3</span>
+          <span id="bouncer-lockout-timer" class="hidden font-bold text-rose-400">Locked out: 15s</span>
+        </div>
+        <button id="bouncer-submit-btn" type="submit" class="btn-primary w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-400 text-gray-950 font-display font-bold text-sm shadow-lg">
+          🚪 Answer &amp; Enter
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
   <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none max-w-xs w-full"></div>
 
@@ -4123,6 +4160,134 @@
       // Start the 35-second sequence after page load
       window.addEventListener('load', () => {
         setTimeout(triggerSabotage, SABOTAGE_DELAY_MS);
+      });
+    })();
+  </script>
+
+  <!-- ==================== DROP 6: BOUNCER MASCOT GATE SCRIPT ==================== -->
+  <script>
+    (function () {
+      const gateModal = document.getElementById('bouncer-gate-modal');
+      const riddleEl = document.getElementById('bouncer-riddle-text');
+      const feedbackEl = document.getElementById('bouncer-feedback');
+      const formEl = document.getElementById('bouncer-form');
+      const inputEl = document.getElementById('bouncer-answer');
+      const submitBtn = document.getElementById('bouncer-submit-btn');
+      const attemptsEl = document.getElementById('bouncer-attempts-text');
+      const lockoutEl = document.getElementById('bouncer-lockout-timer');
+
+      const RIDDLES = [
+        {
+          question: "I have hands but no arms, and someone lost me near the Blackjack table. What am I?",
+          answers: ['watch', 'wristwatch', 'pocket watch']
+        },
+        {
+          question: "I have 52 faces, no mouth, and I'm dealt on emerald felt to hit 21. What am I?",
+          answers: ['cards', 'card', 'deck', 'deck of cards', 'playing cards']
+        },
+        {
+          question: "I spin 0 to 36 in red, black, and green, and I never get dizzy. What am I?",
+          answers: ['roulette', 'roulette wheel', 'wheel']
+        },
+        {
+          question: "You get 1,000 of me for free when you enter Fest Casino Night, and you can't spend me at a coffee shop. What am I?",
+          answers: ['chips', 'chip', 'fest chips', 'play chips']
+        }
+      ];
+
+      const REJECTIONS = [
+        "Nice try, but that answer is as lost as my keys!",
+        "Close, but no cigar! Try again!",
+        "Not quite! Maybe a little more brain power next time!"
+      ];
+
+      const chosenRiddle = RIDDLES[Math.floor(Math.random() * RIDDLES.length)];
+      riddleEl.textContent = chosenRiddle.question;
+
+      let wrongAttempts = 0;
+      let lockoutInterval = null;
+      let isLockedOut = false;
+
+      function normalizeAnswer(raw) {
+        return raw
+          .toLowerCase()
+          .trim()
+          .replace(/^(a|an|the)\s+/i, '')
+          .replace(/[^\w\s]/g, '')
+          .trim();
+      }
+
+      function showBouncerFeedback(text, tone) {
+        const classes = tone === 'success'
+          ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
+          : 'bg-rose-950/70 border-rose-500/50 text-rose-300';
+        feedbackEl.className = `rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border ${classes}`;
+        feedbackEl.textContent = text;
+        feedbackEl.classList.remove('hidden');
+      }
+
+      function startLockout() {
+        isLockedOut = true;
+        let secondsLeft = 15;
+        inputEl.disabled = true;
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        lockoutEl.classList.remove('hidden');
+        lockoutEl.textContent = `Locked out: ${secondsLeft}s`;
+
+        clearInterval(lockoutInterval);
+        lockoutInterval = setInterval(() => {
+          secondsLeft--;
+          if (secondsLeft <= 0) {
+            clearInterval(lockoutInterval);
+            isLockedOut = false;
+            wrongAttempts = 0;
+            attemptsEl.textContent = 'Wrong attempts: 0 / 3';
+            lockoutEl.classList.add('hidden');
+            inputEl.disabled = false;
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            showBouncerFeedback('Lockout over! Give it another shot.', 'error');
+            inputEl.focus();
+          } else {
+            lockoutEl.textContent = `Locked out: ${secondsLeft}s`;
+          }
+        }, 1000);
+      }
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isLockedOut) return;
+
+        const cleaned = normalizeAnswer(inputEl.value);
+        if (!cleaned) return;
+
+        if (chosenRiddle.answers.includes(cleaned)) {
+          const welcomeMsg = "Welcome! You’ve got the brains to enter.";
+          showBouncerFeedback(welcomeMsg, 'success');
+          if (window.setMascotInterviewMood) {
+            window.setMascotInterviewMood('HAPPY', welcomeMsg);
+          }
+          inputEl.disabled = true;
+          submitBtn.disabled = true;
+          setTimeout(() => {
+            gateModal.classList.add('hidden');
+          }, 850);
+        } else {
+          wrongAttempts++;
+          attemptsEl.textContent = `Wrong attempts: ${wrongAttempts} / 3`;
+          const rejection = REJECTIONS[(wrongAttempts - 1) % REJECTIONS.length];
+          showBouncerFeedback(rejection, 'error');
+          if (window.setMascotInterviewMood) {
+            window.setMascotInterviewMood('ANNOYED', rejection);
+          }
+          inputEl.value = '';
+          inputEl.focus();
+
+          if (wrongAttempts >= 3) {
+            startLockout();
+          }
+        }
       });
     })();
   </script>
