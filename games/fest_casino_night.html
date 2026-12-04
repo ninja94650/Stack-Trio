@@ -370,6 +370,15 @@
     .mascot-3d-head[data-mood="ANNOYED"] .mascot-face-emoji {
       filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.7));
     }
+    .mascot-3d-head[data-mood="SMUG"] {
+      transform: rotateY(-18deg) rotateX(14deg) rotateZ(5deg) scale(1.05);
+      border-color: #a855f7;
+      box-shadow: 0 12px 28px rgba(168, 85, 247, 0.5), inset 0 2px 10px rgba(216, 180, 254, 0.25);
+    }
+    .mascot-3d-head[data-mood="SMUG"] .mascot-face-emoji {
+      transform: translateZ(22px) rotate(-6deg);
+      filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.6));
+    }
 
     /* Mood Change Transition Animation */
     @keyframes moodSpinBounce {
@@ -2855,7 +2864,8 @@
         'MISSED YOU': { bg: '#831843', color: '#fbcfe8' },
         'ANNOYED': { bg: '#7f1d1d', color: '#fecaca' },
         'NERVOUS': { bg: '#854d0e', color: '#fef08a' },
-        'PANICKING': { bg: '#881337', color: '#fecdd3' }
+        'PANICKING': { bg: '#881337', color: '#fecdd3' },
+        'SMUG': { bg: '#581c87', color: '#e9d5ff' }
       };
 
       const comments = {
@@ -3092,7 +3102,8 @@
             'MISSED YOU': '💖',
             'ANNOYED': '💢',
             'NERVOUS': '😰',
-            'PANICKING': '😱'
+            'PANICKING': '😱',
+            'SMUG': '😏'
           };
           const overlayEl = document.getElementById('mascot-mood-overlay');
           if (overlayEl) overlayEl.textContent = moodOverlays[newMood] || '✨';
@@ -4286,6 +4297,163 @@
 
           if (wrongAttempts >= 3) {
             startLockout();
+          }
+        }
+      });
+    })();
+  </script>
+
+  <!-- ==================== DROP 7: ROAST MY FORM (HUMOROUS VALIDATOR) ==================== -->
+  <script>
+    (function () {
+      if (!window.FestPlatform) return;
+
+      window.FestPlatform.registerDrop({
+        id: 'roastform',
+        label: 'Roast My Form',
+        icon: '🔥',
+        accentClass: 'text-purple-300',
+        sectionHtml: `
+          <div class="surface-card bg-gray-900/95 border border-purple-500/35 rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto space-y-5 shadow-xl">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+                😏 Mascot Input Validator
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">VIP Lounge RSVP — Roast My Form</h2>
+              <p class="text-sm text-gray-400 mt-1">
+                Try submitting bad inputs and watch the mascot turn <span class="text-purple-300 font-semibold">SMUG</span> and roast your mistakes with a fix!
+              </p>
+            </div>
+
+            <div id="roast-status-banner" class="hidden rounded-2xl px-4 py-3 text-sm font-semibold border"></div>
+
+            <form id="roast-rsvp-form" novalidate class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="rf-alias" class="block text-xs font-semibold text-gray-300 mb-1.5">VIP Alias (3–16 chars)</label>
+                  <input id="rf-alias" type="text" placeholder="e.g., HighRoller99" class="rf-input w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-purple-400 transition" />
+                </div>
+                <div>
+                  <label for="rf-email" class="block text-xs font-semibold text-gray-300 mb-1.5">Email Address</label>
+                  <input id="rf-email" type="email" placeholder="name@example.com" class="rf-input w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-purple-400 transition" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="rf-phone" class="block text-xs font-semibold text-gray-300 mb-1.5">Phone Number (10+ digits)</label>
+                  <input id="rf-phone" type="tel" placeholder="+1 555-234-5678" class="rf-input w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-purple-400 transition" />
+                </div>
+                <div>
+                  <label for="rf-bet" class="block text-xs font-semibold text-gray-300 mb-1.5">Lucky Chip Bet (10–1000)</label>
+                  <input id="rf-bet" type="number" placeholder="250" class="rf-input w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-purple-400 transition" />
+                </div>
+              </div>
+
+              <div>
+                <label for="rf-date" class="block text-xs font-semibold text-gray-300 mb-1.5">VIP Table Date (Today or Future)</label>
+                <input id="rf-date" type="date" class="rf-input w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white text-sm focus:outline-none focus:border-purple-400 transition" />
+              </div>
+
+              <button type="submit" class="btn-primary w-full py-3 rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-500 text-white font-display font-bold text-sm sm:text-base shadow-lg">
+                🔥 Submit &amp; Risk the Roast
+              </button>
+            </form>
+          </div>
+        `
+      });
+
+      const form = document.getElementById('roast-rsvp-form');
+      const banner = document.getElementById('roast-status-banner');
+      if (!form || !banner) return;
+
+      function clearFieldHighlights() {
+        form.querySelectorAll('.rf-input').forEach(el => {
+          el.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500/40');
+        });
+      }
+
+      function failWithRoast(inputEl, message) {
+        clearFieldHighlights();
+        if (inputEl) {
+          inputEl.classList.add('border-rose-500', 'ring-1', 'ring-rose-500/40');
+          inputEl.focus();
+        }
+        banner.className = 'rounded-2xl px-4 py-3 text-sm font-semibold border bg-purple-950/70 border-purple-400/50 text-purple-200';
+        banner.textContent = `😏 ${message}`;
+        banner.classList.remove('hidden');
+
+        if (window.setMascotInterviewMood) {
+          window.setMascotInterviewMood('SMUG', message);
+        }
+      }
+
+      function validateFormInOrder() {
+        const aliasEl = document.getElementById('rf-alias');
+        const emailEl = document.getElementById('rf-email');
+        const phoneEl = document.getElementById('rf-phone');
+        const betEl = document.getElementById('rf-bet');
+        const dateEl = document.getElementById('rf-date');
+
+        const fields = [aliasEl, emailEl, phoneEl, betEl, dateEl];
+
+        // 1. Check for empty fields
+        for (const el of fields) {
+          if (!el.value.trim()) {
+            return failWithRoast(el, "Oops! This field is as empty as your weekend plans. Please fill it in!");
+          }
+        }
+
+        // 2. Check for too short or too long (VIP Alias: 3 to 16 characters)
+        const alias = aliasEl.value.trim();
+        if (alias.length < 3) {
+          return failWithRoast(aliasEl, "That’s shorter than a TikTok video! Try again with at least 3 characters!");
+        }
+        if (alias.length > 16) {
+          return failWithRoast(aliasEl, "That’s a novel, not a response! Keep your alias under 16 characters, please!");
+        }
+
+        // 3. Validate formats for email and phone numbers
+        const email = emailEl.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return failWithRoast(emailEl, "That’s not an email, that’s a cry for help. Try name@example.com.");
+        }
+
+        const phone = phoneEl.value.trim();
+        const digitsOnly = phone.replace(/\D/g, '');
+        if (!/^\+?[\d\s\-()]{10,18}$/.test(phone) || digitsOnly.length < 10) {
+          return failWithRoast(phoneEl, "Are you trying to call the moon? Enter a valid 10+ digit phone number!");
+        }
+
+        // 4. Check for numeric inputs that are out of range (10 - 1000)
+        const bet = Number(betEl.value);
+        if (Number.isNaN(bet) || bet < 10 || bet > 1000) {
+          return failWithRoast(betEl, "That number is as unrealistic as winning the lottery. Pick a bet between 10 and 1,000!");
+        }
+
+        // 5. Validate dates to ensure they are not in the past
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const [y, m, d] = dateEl.value.split('-').map(Number);
+        const chosenDate = new Date(y, m - 1, d);
+        if (chosenDate < today) {
+          return failWithRoast(dateEl, "Time travel isn’t real! Please pick today or a date in the future.");
+        }
+
+        return true;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (validateFormInOrder() === true) {
+          clearFieldHighlights();
+          const compliment = "Cleanest form I've seen all night! Zero typos, pure VIP energy—you're on the list!";
+          banner.className = 'rounded-2xl px-4 py-3 text-sm font-semibold border bg-emerald-950/70 border-emerald-400/50 text-emerald-200';
+          banner.textContent = `✨ ${compliment}`;
+          banner.classList.remove('hidden');
+
+          if (window.setMascotInterviewMood) {
+            window.setMascotInterviewMood('HAPPY', compliment);
           }
         }
       });
