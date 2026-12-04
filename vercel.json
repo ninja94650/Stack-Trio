@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/games/fest_casino_night.html"
+    }
+  ]
+}
